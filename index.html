@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pichanga Pro | Ranking y Estadísticas de Partidos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Oswald para estilo deportivo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2canvas para descargar tarjeta como PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        stadium: {
+                            950: '#070b14',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        },
+                        pitch: {
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para estética de transmisión deportiva */
+        body {
+            background-color: #070b14;
+            background-image: 
+                radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 10%, rgba(245, 158, 11, 0.08) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .podium-1 {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.18) 0%, rgba(15, 23, 42, 0.92) 70%);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.25);
+        }
+
+        .podium-2 {
+            background: linear-gradient(145deg, rgba(148, 163, 184, 0.15) 0%, rgba(15, 23, 42, 0.9) 70%);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        .podium-3 {
+            background: linear-gradient(145deg, rgba(180, 83, 9, 0.16) 0%, rgba(15, 23, 42, 0.9) 70%);
+            border: 1px solid rgba(180, 83, 9, 0.35);
+        }
+
+        /* ========================================================= */
+        /* TARJETA ESTILO ULTIMATE TEAM / TOTY EN FORMA DE ESCUDO    */
+        /* ========================================================= */
+        .fut-shield-wrapper {
+            position: relative;
+            width: 310px;
+            height: 465px;
+            margin: 0 auto;
+            filter: drop-shadow(0 18px 32px rgba(2, 6, 23, 0.85)) drop-shadow(0 0 22px rgba(251, 191, 36, 0.28));
+            user-select: none;
+        }
+
+        .fut-shield-wrapper.mini {
+            width: 225px;
+            height: 338px;
+        }
+
+        .fut-shield-border {
+            width: 100%;
+            height: 100%;
+            padding: 5px;
+            clip-path: polygon(
+                50% 0%,
+                88% 7%,
+                100% 10%,
+                100% 84%,
+                84% 91%,
+                50% 100%,
+                16% 91%,
+                0% 84%,
+                0% 10%,
+                12% 7%
+            );
+            background: linear-gradient(135deg, #fef08a 0%, #eab308 28%, #a16207 52%, #fde047 78%, #ca8a04 100%);
+        }
+
+        .fut-shield-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            clip-path: polygon(
+                50% 0%,
+                88% 7%,
+                100% 10%,
+                100% 84%,
+                84% 91%,
+                50% 100%,
+                16% 91%,
+                0% 84%,
+                0% 10%,
+                12% 7%
+            );
+        }
+
+        /* Variante TOTY Azul Eléctrico y Destellos Dorados */
+        .fut-theme-toty {
+            background:
+                radial-gradient(circle at 72% 26%, rgba(250, 204, 21, 0.55) 0%, rgba(234, 179, 8, 0.12) 28%, transparent 55%),
+                radial-gradient(circle at 22% 24%, rgba(56, 189, 248, 0.55) 0%, transparent 50%),
+                linear-gradient(160deg, #0c4a6e 0%, #1d4ed8 32%, #0f172a 72%, #020617 100%);
+        }
+
+        /* Variante Oro Especial */
+        .fut-theme-gold {
+            background:
+                radial-gradient(circle at 75% 22%, rgba(254, 240, 138, 0.55) 0%, transparent 48%),
+                linear-gradient(160deg, #92400e 0%, #d97706 38%, #451a03 82%, #1c1917 100%);
+        }
+
+        /* Variante Plata / Revelación */
+        .fut-theme-silver {
+            background:
+                radial-gradient(circle at 75% 22%, rgba(226, 232, 240, 0.45) 0%, transparent 48%),
+                linear-gradient(160deg, #475569 0%, #1e293b 45%, #0f172a 90%);
+        }
+
+        /* Rayos geométricos estilo TOTY */
+        .fut-toty-rays {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(125deg, transparent 35%, rgba(253, 224, 71, 0.22) 38%, transparent 41%),
+                linear-gradient(52deg, transparent 58%, rgba(56, 189, 248, 0.24) 61%, transparent 64%),
+                repeating-linear-gradient(-28deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 8px);
+            pointer-events: none;
+        }
+
+        .fut-player-photo-mask {
+            -webkit-mask-image: linear-gradient(to bottom, black 68%, transparent 98%);
+            mask-image: linear-gradient(to bottom, black 68%, transparent 98%);
+        }
+
+        /* Ocultar flechas en inputs numéricos */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-pitch-500 selection:text-white">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Barra de Navegación Superior -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Logo y Título -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pitch-400 to-pitch-600 flex items-center justify-center shadow-lg shadow-pitch-500/20">
+                    <i data-lucide="trophy" class="w-6 h-6 text-slate-950 stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wide uppercase text-white leading-none">
+                            Pichanga <span class="text-pitch-400">Pro</span>
+                        </h1>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pitch-500/15 text-pitch-400 border border-pitch-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-pitch-400 animate-pulse"></span> EN VIVO
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Estadísticas oficiales y ranking compartido</p>
+                </div>
+            </div>
+
+            <!-- Acciones Rápidas -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openRulesModal()" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/70 transition flex items-center gap-1.5 text-xs font-medium" title="Sistema de Puntos">
+                    <i data-lucide="info" class="w-4 h-4 text-pitch-400"></i>
+                    <span class="hidden md:inline">Reglas</span>
+                </button>
+
+                <button onclick="openPlayersModal()" class="p-2.5 sm:px-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium">
+                    <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
+                    <span class="hidden sm:inline">Jugadores</span>
+                </button>
+
+                <button onclick="openMatchModal()" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-pitch-500 to-pitch-600 hover:from-pitch-400 hover:to-pitch-500 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-pitch-500/25 transition transform active:scale-95 flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>Registrar Partido</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- KPIs Resumen de la Liga -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-pitch-500/15 border border-pitch-500/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="calendar-check" class="w-5 h-5 text-pitch-400"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 font-medium">Partidos Jugados</p>
+                    <p id="kpi-matches" class="font-display text-2xl sm:text-3xl font-bold text-white">0</p>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="flame" class="w-5 h-5 text-emerald-400"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 font-medium">Goles Totales</p>
+                    <div class="flex items-baseline gap-2">
+                        <p id="kpi-goals" class="font-display text-2xl sm:text-3xl font-bold text-white">0</p>
+                        <span id="kpi-goals-avg" class="text-[11px] text-emerald-400 font-medium">(0.0/partido)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="crown" class="w-5 h-5 text-gold-400"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs text-slate-400 font-medium">Pichichi (Goleador)</p>
+                    <p id="kpi-top-scorer" class="font-display text-lg sm:text-xl font-bold text-gold-400 truncate">-</p>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="award" class="w-5 h-5 text-sky-400"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs text-slate-400 font-medium">Más Premios MVP</p>
+                    <p id="kpi-top-mvp" class="font-display text-lg sm:text-xl font-bold text-sky-400 truncate">-</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Podio Top 3 Jugadores -->
+        <section id="podium-section" class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide flex items-center gap-2">
+                    <i data-lucide="medal" class="w-5 h-5 text-gold-400"></i>
+                    Podio de la Temporada
+                </h2>
+                <span class="text-xs text-slate-400">Haz clic en un jugador para ver su ficha</span>
+            </div>
+
+            <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <!-- Renderizado dinámico del Top 3 -->
+            </div>
+        </section>
+
+        <!-- Navegación por Pestañas (Ranking vs Historial de Partidos) -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <!-- Tabs -->
+                <div class="flex items-center gap-2 bg-slate-900/90 p-1 rounded-xl border border-slate-800 self-start">
+                    <button id="tab-ranking" onclick="switchTab('ranking')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-pitch-500 text-slate-950 transition flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        Tabla de Ranking
+                    </button>
+                    <button id="tab-matches" onclick="switchTab('matches')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4"></i>
+                        Historial de Partidos
+                        <span id="matches-count-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-800 text-slate-300">0</span>
+                    </button>
+                </div>
+
+                <!-- Controles de Ordenamiento y Búsqueda (Visible en Ranking) -->
+                <div id="ranking-controls" class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-1 sm:flex-initial">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-player" oninput="renderLeaderboard()" placeholder="Buscar jugador..." class="w-full sm:w-44 pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-pitch-500">
+                    </div>
+
+                    <select id="sort-select" onchange="renderLeaderboard()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs text-slate-200 focus:outline-none focus:border-pitch-500">
+                        <option value="points">Ordenar: Puntos Totales</option>
+                        <option value="ovr">Ordenar: Media Carta (OVR)</option>
+                        <option value="winRate">Ordenar: % Victorias</option>
+                        <option value="goals">Ordenar: Goles</option>
+                        <option value="goalsPerMatch">Ordenar: Promedio Gol/PJ</option>
+                        <option value="assists">Ordenar: Asistencias</option>
+                        <option value="mvps">Ordenar: Premios MVP</option>
+                        <option value="played">Ordenar: Partidos Jugados</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- VISTA 1: Tabla General de Ranking -->
+            <div id="view-ranking" class="glass-card rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900/90 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                                <th class="py-3.5 px-4 text-center w-12">#</th>
+                                <th class="py-3.5 px-3">Jugador</th>
+                                <th class="py-3.5 px-2 text-center" title="Media General Ultimate Team">OVR</th>
+                                <th class="py-3.5 px-3 text-center" title="Puntos Totales">PTS</th>
+                                <th class="py-3.5 px-3 text-center" title="Partidos Jugados">PJ</th>
+                                <th class="py-3.5 px-3 text-center hidden sm:table-cell" title="Ganados / Empatados / Perdidos">G - E - P</th>
+                                <th class="py-3.5 px-3 text-center" title="Porcentaje de Victorias">% VIC</th>
+                                <th class="py-3.5 px-3 text-center" title="Goles Marcados">GOLES</th>
+                                <th class="py-3.5 px-3 text-center hidden md:table-cell" title="Promedio de Goles por Partido">G/PJ</th>
+                                <th class="py-3.5 px-3 text-center" title="Asistencias">ASIST</th>
+                                <th class="py-3.5 px-3 text-center" title="Jugador del Partido">MVP</th>
+                                <th class="py-3.5 px-4 text-center hidden lg:table-cell">Últimos 5</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body" class="divide-y divide-slate-800/60 text-sm">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Estado vacío o cargando -->
+                <div id="leaderboard-empty" class="hidden py-12 px-4 text-center space-y-3">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-800/80 mx-auto flex items-center justify-center">
+                        <i data-lucide="trophy" class="w-7 h-7 text-slate-500"></i>
+                    </div>
+                    <p class="text-slate-300 font-medium">Aún no hay jugadores registrados</p>
+                    <p class="text-xs text-slate-500 max-w-md mx-auto">Agrega jugadores o registra el primer partido para comenzar a construir el ranking público.</p>
+                    <div class="pt-2 flex justify-center gap-2">
+                        <button onclick="seedDemoData()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-pitch-400 border border-slate-700">
+                            Cargar Datos de Ejemplo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA 2: Historial de Partidos -->
+            <div id="view-matches" class="hidden space-y-4">
+                <div id="matches-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Tarjetas de partidos dinámicas -->
+                </div>
+                <div id="matches-empty" class="hidden glass-card rounded-2xl py-12 px-4 text-center space-y-2">
+                    <p class="text-slate-300 font-medium">No hay partidos registrados todavía</p>
+                    <p class="text-xs text-slate-500">Haz clic en "Registrar Partido" para subir el primer resultado.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pie de página con herramientas rápidas -->
+        <footer class="pt-4 pb-8 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-pitch-500"></span>
+                <span>Base de datos pública sincronizada en tiempo real. Todos los jugadores ven los mismos datos.</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="copyShareLink()" class="text-slate-400 hover:text-pitch-400 flex items-center gap-1 transition">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Compartir enlace
+                </button>
+                <span>•</span>
+                <button onclick="openResetConfirmModal()" class="text-slate-400 hover:text-rose-400 flex items-center gap-1 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reiniciar temporada
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: GESTIÓN DE JUGADORES (CON APODO, FOTO Y EDICIÓN)             -->
+    <!-- ===================================================================== -->
+    <div id="players-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-4">
+        <div class="max-w-2xl mx-auto glass-card rounded-3xl border border-slate-700/80 shadow-2xl overflow-hidden my-6">
+            <div class="px-6 py-4 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="font-display text-xl font-bold uppercase text-white flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-sky-400"></i>
+                        Plantel y Cartas de Jugadores
+                    </h3>
+                    <p class="text-xs text-slate-400">Agrega o edita jugadores, apodos de carta y fotos de perfil</p>
+                </div>
+                <button onclick="closePlayersModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-6">
+                <!-- Formulario Crear / Editar Jugador -->
+                <form id="player-form" onsubmit="handleSavePlayerForm(event)" class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 space-y-4">
+                    <input type="hidden" id="edit-player-id" value="">
+                    <div class="flex items-center justify-between">
+                        <span id="player-form-title" class="text-xs font-bold uppercase tracking-wider text-pitch-400">+ Nuevo Jugador</span>
+                        <button type="button" id="btn-cancel-edit-player" onclick="resetPlayerForm()" class="hidden text-xs text-slate-400 hover:text-white underline">
+                            Cancelar edición
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Nombre Completo *</label>
+                            <input type="text" id="new-player-input" required placeholder="Ej: Nicolas Palominos" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-pitch-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Apodo en Carta *</label>
+                            <input type="text" id="new-player-nickname" maxlength="14" placeholder="Ej: PALOMO" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold uppercase text-gold-400 focus:border-gold-400 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Posición</label>
+                            <select id="new-player-pos" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200 focus:border-pitch-500 focus:outline-none">
+                                <option value="DEL">DEL (Delantero)</option>
+                                <option value="ED">ED (Extremo Der.)</option>
+                                <option value="EI">EI (Extremo Izq.)</option>
+                                <option value="MCO">MCO (Volante Of.)</option>
+                                <option value="MED" selected>MED (Mediocampo)</option>
+                                <option value="DEF">DEF (Defensa)</option>
+                                <option value="POR">POR (Portero)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Subida de Foto con Vista Previa -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                        <div class="flex items-center gap-3 w-full sm:w-auto">
+                            <div id="player-photo-preview" class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                                <i data-lucide="camera" class="w-5 h-5 text-slate-500"></i>
+                            </div>
+                            <div class="flex-1">
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-400 border border-slate-700 cursor-pointer transition">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span>Subir Foto para Carta</span>
+                                    <input type="file" id="new-player-photo" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" id="btn-clear-photo" onclick="clearPlayerPhoto()" class="hidden ml-2 text-[11px] text-rose-400 hover:underline">Quitar</button>
+                                <p class="text-[10px] text-slate-500 mt-1">Se optimiza automáticamente para sincronizar con todos.</p>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-submit-player" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-pitch-500 hover:bg-pitch-400 text-slate-950 font-bold text-sm transition shrink-0">
+                            Guardar Jugador
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Lista de jugadores registrados -->
+                <div class="space-y-2">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Jugadores Activos (<span id="players-total-count">0</span>)</p>
+                    <div id="manage-players-list" class="divide-y divide-slate-800 max-h-72 overflow-y-auto pr-1 bg-slate-900/40 rounded-2xl border border-slate-800/80 px-3">
+                        <!-- Lista de jugadores -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: TARJETA ULTIMATE TEAM / TOTY DEL JUGADOR                     -->
+    <!-- ===================================================================== -->
+    <div id="player-card-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md overflow-y-auto p-3 sm:p-5 flex items-center justify-center">
+        <div class="max-w-md w-full glass-card rounded-3xl border border-gold-500/30 shadow-2xl overflow-hidden relative my-4 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-widest text-gold-400 flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Carta Oficial Ultimate Team
+                </span>
+                <button onclick="closePlayerCardModal()" class="p-1.5 rounded-full bg-slate-800 text-slate-300 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Contenedor de la Tarjeta Escudo Exportable -->
+            <div id="exportable-fut-card-area" class="py-2 flex justify-center">
+                <div id="player-card-content">
+                    <!-- Renderizado dinámico de tarjeta escudo -->
+                </div>
+            </div>
+
+            <!-- Resumen rápido debajo de la carta -->
+            <div id="player-card-footer-stats" class="grid grid-cols-4 gap-2 text-center bg-slate-900/90 p-3 rounded-2xl border border-slate-800 text-xs">
+                <!-- Métricas reales de partidos -->
+            </div>
+
+            <!-- Botones de Acción: Descargar PNG, Editar Foto/Datos, Compartir -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                <button onclick="downloadPlayerCardPNG()" class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-gold-500/20 transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Descargar PNG</span>
+                </button>
+
+                <button id="btn-card-edit-player" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="camera" class="w-4 h-4 text-sky-400"></i>
+                    <span>Foto / Editar</span>
+                </button>
+
+                <button onclick="sharePlayerCardWhatsApp()" class="col-span-2 sm:col-span-1 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: FICHA ESTILO FIFA / TRANSMISIÓN DEL JUGADOR                  -->
+    <!-- ===================================================================== -->
+    <div id="player-card-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md overflow-y-auto p-4 flex items-center justify-center">
+        <div class="max-w-md w-full fifa-card-bg rounded-3xl shadow-2xl overflow-hidden relative my-6">
+            <button onclick="closePlayerCardModal()" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-slate-950/60 text-slate-300 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div id="player-card-content" class="p-6 space-y-6">
+                <!-- Contenido dinámico de la carta -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: REGLAS Y SISTEMA DE PUNTUACIÓN                               -->
+    <!-- ===================================================================== -->
+    <div id="rules-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+        <div class="max-w-md w-full glass-card rounded-3xl border border-slate-700 p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-display text-xl font-bold uppercase text-white flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-pitch-400"></i>
+                    Sistema de Puntuación
+                </h3>
+                <button onclick="closeRulesModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-300">
+                <p class="text-xs text-slate-400">El ranking premia tanto el rendimiento colectivo (victorias) como el aporte individual en cancha:</p>
+                <div class="bg-slate-900/90 rounded-2xl p-4 space-y-2.5 border border-slate-800">
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-pitch-400"></span> Partido Ganado</span>
+                        <span class="font-display font-bold text-pitch-400">+3 PTS</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Partido Empatado</span>
+                        <span class="font-display font-bold text-slate-200">+1 PT</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Gol Anotado</span>
+                        <span class="font-display font-bold text-emerald-400">+0.5 PTS</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Asistencia</span>
+                        <span class="font-display font-bold text-sky-400">+0.25 PTS</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span> Figura del Partido (MVP)</span>
+                        <span class="font-display font-bold text-gold-400">+1 PT</span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400">También puedes ordenar la tabla por <strong>% de Victorias</strong>, <strong>Goles</strong>, <strong>Asistencias</strong> o <strong>MVP</strong> con un solo clic.</p>
+            </div>
+            <button onclick="closeRulesModal()" class="w-full py-2.5 rounded-xl bg-pitch-500 text-slate-950 font-bold text-sm">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: CONFIRMACIÓN DE REINICIO                                     -->
+    <!-- ===================================================================== -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
+        <div class="max-w-sm w-full glass-card rounded-3xl border border-rose-500/30 p-6 space-y-4 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 mx-auto flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display text-xl font-bold uppercase text-white">¿Reiniciar Estadísticas?</h3>
+            <p class="text-xs text-slate-400">Esta acción eliminará todos los partidos registrados en la temporada actual para empezar desde cero. Los jugadores se mantendrán.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeResetConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs">Cancelar</button>
+                <button onclick="confirmResetMatches()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">Sí, Reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE APLICACIÓN + PERSISTENCIA PÚBLICA EN TIEMPO REAL            -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración global del entorno
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pichanga-pro-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // Estado reactivo en memoria
+        let playersList = []; // [{ id, name, nickname, position, photo }]
+        let matchesList = []; // [{ id, date, teamAName, teamBName, teamAScore, teamBScore, playersA, playersB, mvpId, notes, createdAt }]
+        let computedStats = []; // Estadísticas calculadas por jugador
+        let hasCheckedInitialSeed = false;
+        let uploadedPhotoBase64 = null;
+        let currentOpenedPlayerId = null;
+
+        // Inicializar iconos Lucide
+        lucide.createIcons();
+
+        // Establecer fecha por defecto en el formulario
+        document.getElementById('match-date').valueAsDate = new Date();
+
+        // Inicialización de Firebase y Autenticación
+        async function initApp() {
+            if (!firebaseConfig) {
+                showToast("Modo sin conexión: No se detectó configuración de nube.", "error");
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Autenticación obligatoria antes de consultar Firestore
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        subscribeToPublicData();
+                    }
+                });
+            } catch (error) {
+                console.error("Error inicializando Firebase:", error);
+                showToast("Error al conectar con la base de datos.", "error");
+            }
+        }
+
+        // Suscripción en tiempo real a las colecciones públicas (acceso para todos)
+        function subscribeToPublicData() {
+            if (!db || !currentUser) return;
+
+            const playersRef = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+            const matchesRef = collection(db, 'artifacts', appId, 'public', 'data', 'matches');
+
+            onSnapshot(playersRef, (snapshot) => {
+                playersList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                playersList.sort((a, b) => a.name.localeCompare(b.name));
+                recalculateAndRender();
+                renderManagePlayersList();
+                checkAutoSeed();
+            }, (err) => {
+                console.error("Error leyendo jugadores:", err);
+            });
+
+            onSnapshot(matchesRef, (snapshot) => {
+                matchesList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                // Ordenar partidos del más reciente al más antiguo
+                matchesList.sort((a, b) => {
+                    const dateDiff = new Date(b.date) - new Date(a.date);
+                    return dateDiff !== 0 ? dateDiff : (b.createdAt || 0) - (a.createdAt || 0);
+                });
+                recalculateAndRender();
+            }, (err) => {
+                console.error("Error leyendo partidos:", err);
+        // Cálculo integral de estadísticas y ranking + Atributos Ultimate Team (RIT, TIR, PAS, REG, DEF, FÍS)
+        function recalculateAndRender() {
+            const statsMap = {};
+
+            // Inicializar estructura para cada jugador
+            playersList.forEach(p => {
+                const displayNick = (p.nickname && p.nickname.trim())
+                    ? p.nickname.trim().toUpperCase()
+                    : p.name.split(' ')[0].toUpperCase();
+
+                statsMap[p.id] = {
+                    id: p.id,
+                    name: p.name,
+                    nickname: displayNick,
+                    position: p.position || 'MED',
+                    photo: p.photo || null,
+                    played: 0,
+                    won: 0,
+                    drawn: 0,
+                    lost: 0,
+                    goals: 0,
+                    assists: 0,
+                    mvps: 0,
+                    points: 0,
+                    winRate: 0,
+                    goalsPerMatch: 0,
+                    recentForm: [], // 'W', 'D', 'L'
+                    // Atributos FIFA
+                    ovr: 82,
+                    rit: 80,
+                    tir: 78,
+                    pas: 79,
+                    reg: 81,
+                    def: 65,
+                    fis: 78,
+                    cardTier: 'gold' // 'toty' | 'gold' | 'silver'
+                };
+            });
+
+            // Recorrer partidos en orden cronológico ascendente para construir la racha reciente
+            const chronologicalMatches = [...matchesList].reverse();
+
+            chronologicalMatches.forEach(match => {
+                const scoreA = Number(match.teamAScore) || 0;
+                const scoreB = Number(match.teamBScore) || 0;
+
+                const resultA = scoreA > scoreB ? 'W' : (scoreA < scoreB ? 'L' : 'D');
+                const resultB = scoreB > scoreA ? 'W' : (scoreB < scoreA ? 'L' : 'D');
+
+                // Procesar Equipo A
+            // Calcular métricas derivadas, puntos totales y atributos de carta Ultimate Team
+            computedStats = Object.values(statsMap).map(st => {
+                st.winRate = st.played > 0 ? Math.round((st.won / st.played) * 100) : 0;
+                st.goalsPerMatch = st.played > 0 ? (st.goals / st.played).toFixed(2) : '0.00';
+                const gpmNum = parseFloat(st.goalsPerMatch);
+                const apmNum = st.played > 0 ? (st.assists / st.played) : 0;
+
+                // Fórmula de puntos: Victoria (3), Empate (1), Gol (0.5), Asistencia (0.25), MVP (1)
+                const rawPoints = (st.won * 3) + (st.drawn * 1) + (st.goals * 0.5) + (st.assists * 0.25) + (st.mvps * 1);
+                st.points = Number(rawPoints.toFixed(2));
+                st.recentForm = st.recentForm.slice(-5);
+
+                // Cálculo dinámico de los 6 atributos Ultimate Team (escalados de 50 a 99)
+                const clamp = (val) => Math.min(99, Math.max(50, Math.round(val)));
+                const isDef = ['DEF', 'POR'].includes(st.position);
+                const isAtt = ['DEL', 'ED', 'EI'].includes(st.position);
+
+                st.rit = clamp(76 + (st.winRate * 0.14) + (st.mvps * 2) + (isAtt ? 4 : 0));
+                st.tir = clamp((isDef ? 62 : 75) + (gpmNum * 11) + (st.goals * 1.2));
+                st.pas = clamp(74 + (apmNum * 14) + (st.assists * 1.5) + (st.position === 'MCO' || st.position === 'MED' ? 4 : 0));
+                st.reg = clamp(76 + (gpmNum * 6) + (apmNum * 6) + (st.mvps * 2.5));
+                st.def = clamp((isDef ? 80 : 54) + (st.winRate * 0.16) + (st.played * 1.2));
+                st.fis = clamp(74 + (st.played * 1.8) + (st.won * 1.5));
+
+                // Media General (OVR) ponderada según posición
+                let rawOvr = isDef
+                    ? (st.def * 0.35 + st.fis * 0.25 + st.pas * 0.20 + st.rit * 0.20)
+                    : (st.tir * 0.28 + st.reg * 0.25 + st.pas * 0.22 + st.rit * 0.18 + st.fis * 0.07);
+                rawOvr += (st.mvps * 1.5) + (st.winRate >= 60 ? 2 : 0);
+                st.ovr = clamp(rawOvr);
+
+                // Categoría visual de la carta: TOTY Azul/Dorado para OVR >= 88 o con MVP/Líderes
+                if (st.ovr >= 88 || st.mvps >= 1) {
+                    st.cardTier = 'toty';
+                } else if (st.ovr >= 80) {
+                    st.cardTier = 'gold';
+                } else {
+                    st.cardTier = 'silver';
+                }
+
+                return st;
+            });
+
+            updateKPIs();
+            renderPodium();
+            window.renderLeaderboard();
+            renderMatchesHistory();
+        }
+        // Generador HTML reutilizable de Tarjeta Escudo Estilo TOTY / Ultimate Team
+        function buildFutShieldCardHTML(p, isMini = false) {
+            const themeClass = p.cardTier === 'toty' ? 'fut-theme-toty' : (p.cardTier === 'gold' ? 'fut-theme-gold' : 'fut-theme-silver');
+            const ovrSize = isMini ? 'text-4xl' : 'text-5xl';
+            const posSize = isMini ? 'text-sm' : 'text-lg';
+            const nickSize = isMini ? 'text-xl' : 'text-2xl';
+            const statLabelSize = isMini ? 'text-[9px]' : 'text-[11px]';
+            const statValSize = isMini ? 'text-base' : 'text-xl';
+
+            // Foto del jugador o silueta deportiva SVG estilizada
+            const avatarContent = p.photo
+                ? `<img src="${p.photo}" alt="${escapeHtml(p.nickname)}" class="w-full h-full object-cover object-top fut-player-photo-mask">`
+                : `<svg viewBox="0 0 200 220" class="w-full h-full fut-player-photo-mask opacity-90">
+                        <defs>
+                            <linearGradient id="jerseyGrad-${p.id}" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#1e3a8a"/>
+                                <stop offset="50%" stop-color="#991b1b"/>
+                                <stop offset="100%" stop-color="#172554"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Silueta torso camiseta deportiva -->
+                        <path d="M35 220 C35 165, 62 145, 100 145 C138 145, 165 165, 165 220 Z" fill="url(#jerseyGrad-${p.id})" stroke="#fbbf24" stroke-width="2"/>
+                        <path d="M78 146 L100 168 L122 146" fill="none" stroke="#facc15" stroke-width="3"/>
+                        <!-- Cabeza estilizada -->
+                        <circle cx="100" cy="92" r="36" fill="#cbd5e1"/>
+                        <path d="M66 84 C68 50, 132 50, 134 84 C126 68, 74 68, 66 84 Z" fill="#1e293b"/>
+                   </svg>`;
+
+            // Bandera de Chile SVG nítida
+            const chileFlagSVG = `
+                <svg viewBox="0 0 30 20" class="${isMini ? 'w-5 h-3.5' : 'w-6 h-4'} rounded-[2px] shadow-sm border border-white/20">
+                    <rect width="30" height="10" fill="#ffffff"/>
+                    <rect y="10" width="30" height="10" fill="#d52b1e"/>
+                    <rect width="10" height="10" fill="#0039a6"/>
+                    <polygon points="5,2 5.9,4.5 8.5,4.5 6.4,6 7.2,8.5 5,7 2.8,8.5 3.6,6 1.5,4.5 4.1,4.5" fill="#ffffff"/>
+                </svg>
+            `;
+
+            // Escudo Liga Pichanga Pro SVG
+            const clubCrestSVG = `
+                <div class="${isMini ? 'w-5 h-5' : 'w-6 h-6'} rounded-full bg-slate-950/90 border border-gold-400 flex items-center justify-center shadow">
+                    <span class="font-display text-[9px] font-bold text-gold-400">PP</span>
+                </div>
+            `;
+
+            return `
+                <div class="fut-shield-wrapper ${isMini ? 'mini' : ''}">
+                    <div class="fut-shield-border">
+                        <div class="fut-shield-inner ${themeClass} flex flex-col justify-between">
+                            <div class="fut-toty-rays"></div>
+
+                            <!-- Emblema superior central -->
+                            <div class="relative z-10 pt-2 flex justify-center">
+                                <span class="px-2 py-0.5 rounded-full bg-slate-950/70 border border-gold-400/60 font-display text-[9px] font-bold tracking-widest text-gold-300 uppercase">
+                                    ${p.cardTier === 'toty' ? 'TOTY PRO' : 'PICHANGA'}
+                                </span>
+                            </div>
+
+                            <!-- Zona Superior: Rating + Posición (Izquierda) y Foto Jugador (Centro/Derecha) -->
+                            <div class="relative flex-1 flex items-start px-4 pt-1">
+                                <!-- Columna Izquierda: Media OVR y Posición -->
+                                <div class="relative z-20 flex flex-col items-center text-center pt-1">
+                                    <span class="font-display ${ovrSize} font-bold text-amber-200 leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+                                        ${p.ovr}
+                                    </span>
+                                    <span class="font-display ${posSize} font-bold text-amber-300 uppercase tracking-wide mt-0.5 border-b border-gold-400/50 pb-1 px-1">
+                                        ${escapeHtml(p.position)}
+                                    </span>
+                                    ${p.mvps > 0 ? `<span class="mt-1.5 text-[10px] font-bold text-gold-300 bg-slate-950/75 px-1.5 py-0.5 rounded border border-gold-500/40" title="Premios MVP">★${p.mvps}</span>` : ''}
+                                </div>
+
+                                <!-- Foto del Jugador -->
+                                <div class="absolute inset-x-0 bottom-0 top-0 flex justify-end pr-2 pointer-events-none">
+                                    <div class="${isMini ? 'w-40 h-44' : 'w-56 h-60'} mt-1">
+                                        ${avatarContent}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Zona Inferior: Apodo, 6 Atributos (RIT, TIR, PAS, REG, DEF, FÍS), Bandera y Escudo -->
+                            <div class="relative z-20 bg-gradient-to-t from-slate-950 via-slate-950/92 to-transparent pt-3 pb-4 px-4 text-center">
+                                <!-- Apodo / Nombre en Carta -->
+                                <div class="border-b border-gold-400/40 pb-1 mb-2">
+                                    <h4 class="font-display ${nickSize} font-bold uppercase tracking-wider text-amber-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] truncate">
+                                        ${escapeHtml(p.nickname)}
+                                    </h4>
+                                </div>
+
+                                <!-- Fila de 6 Atributos estilo Ultimate Team -->
+                                <div class="grid grid-cols-6 gap-0.5 text-center mb-2.5">
+                                    <div>
+                                        <p class="${statLabelSize} font-bold text-amber-300/80 leading-none">RIT</p>
+                                        <p class="font-display ${statValSize} font-bold text-white leading-tight">${p.rit}</p>
+                                    </div>
+                                    <div>
+                                        <p class="${statLabelSize} font-bold text-amber-300/80 leading-none">TIR</p>
+                                        <p class="font-display ${statValSize} font-bold text-white leading-tight">${p.tir}</p>
+                                    </div>
+                                    <div>
+                                        <p class="${statLabelSize} font-bold text-amber-300/80 leading-none">PAS</p>
+                                        <p class="font-display ${statValSize} font-bold text-white leading-tight">${p.pas}</p>
+                                    </div>
+                                    <div>
+                                        <p class="${statLabelSize} font-bold text-amber-300/80 leading-none">REG</p>
+                                        <p class="font-display ${statValSize} font-bold text-white leading-tight">${p.reg}</p>
+                                    </div>
+                                    <div>
+                                        <p class="${statLabelSize} font-bold text-amber-300/80 leading-none">DEF</p>
+                                        <p class="font-display ${statValSize} font-bold text-white leading-tight">${p.def}</p>
+                                    </div>
+                                    <div>
+                                        <p class="${statLabelSize} font-bold text-amber-300/80 leading-none">FÍS</p>
+                                        <p class="font-display ${statValSize} font-bold text-white leading-tight">${p.fis}</p>
+                                    </div>
+                                </div>
+
+                                <!-- Bandera de Chile y Escudo -->
+                                <div class="flex items-center justify-center gap-2.5 pt-0.5">
+                                    ${chileFlagSVG}
+                                    <span class="w-px h-3.5 bg-gold-400/40"></span>
+                                    ${clubCrestSVG}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Renderizar Podio Top 3 con Tarjetas Estilo TOTY Interactivas
+        function renderPodium() {
+            const container = document.getElementById('podium-container');
+            const ranked = [...computedStats]
+                .sort((a, b) => b.points - a.points || b.ovr - a.ovr || b.goals - a.goals);
+
+            if (ranked.length === 0) {
+                container.innerHTML = `<div class="col-span-3 glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Agrega jugadores o registra el primer partido para ver las cartas del podio.</div>`;
+                return;
+            }
+
+            // Reordenar visualmente en escritorio: #2 (Izquierda), #1 (Centro elevado), #3 (Derecha)
+            const top3 = ranked.slice(0, 3);
+            const displayOrder = [];
+            if (top3[1]) displayOrder.push({ player: top3[1], rank: 2 });
+            if (top3[0]) displayOrder.push({ player: top3[0], rank: 1 });
+            if (top3[2]) displayOrder.push({ player: top3[2], rank: 3 });
+
+            container.innerHTML = displayOrder.map(({ player, rank }) => {
+                const orderClass = rank === 1 ? 'md:order-2 md:-translate-y-2' : (rank === 2 ? 'md:order-1' : 'md:order-3');
+                const badgeStyle = rank === 1
+                    ? 'bg-gold-500 text-slate-950 border-gold-300'
+                    : (rank === 2 ? 'bg-slate-300 text-slate-950 border-white' : 'bg-amber-700 text-white border-amber-500');
+
+                return `
+                    <div onclick="openPlayerCardModal('${player.id}')" class="${orderClass} flex flex-col items-center cursor-pointer group transition transform hover:scale-[1.03]">
+                        <div class="mb-2 px-3 py-0.5 rounded-full border text-xs font-display font-bold uppercase tracking-wider shadow ${badgeStyle}">
+                            #${rank} Ranking • ${player.points} PTS
+                        </div>
+                        ${buildFutShieldCardHTML(player, true)}
+                        <div class="mt-2.5 px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 flex items-center gap-2.5 group-hover:border-gold-400/50 transition">
+                            <span>PJ: <strong class="text-white">${player.played}</strong></span>
+                            <span class="text-slate-600">|</span>
+                            <span>GOLES: <strong class="text-emerald-400">${player.goals}</strong></span>
+                            <span class="text-slate-600">|</span>
+                            <span>ASIST: <strong class="text-sky-400">${player.assists}</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Renderizar Tabla Completa de Ranking
+        window.renderLeaderboard = function() {
+            const tbody = document.getElementById('leaderboard-body');
+            const emptyState = document.getElementById('leaderboard-empty');
+            const search = document.getElementById('search-player').value.toLowerCase().trim();
+            const sortBy = document.getElementById('sort-select').value;
+
+            let filtered = computedStats.filter(p =>
+                p.name.toLowerCase().includes(search) || p.nickname.toLowerCase().includes(search)
+            );
+
+            filtered.sort((a, b) => {
+                if (sortBy === 'ovr') return b.ovr - a.ovr || b.points - a.points;
+                if (sortBy === 'winRate') return b.winRate - a.winRate || b.played - a.played;
+                if (sortBy === 'goals') return b.goals - a.goals || b.points - a.points;
+                if (sortBy === 'goalsPerMatch') return parseFloat(b.goalsPerMatch) - parseFloat(a.goalsPerMatch);
+                if (sortBy === 'assists') return b.assists - a.assists || b.points - a.points;
+                if (sortBy === 'mvps') return b.mvps - a.mvps || b.points - a.points;
+                if (sortBy === 'played') return b.played - a.played || b.points - a.points;
+                return b.points - a.points || b.winRate - a.winRate || b.goals - a.goals;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map((p, index) => {
+                const pos = index + 1;
+                let rankBadge = `<span class="text-slate-400 font-bold">${pos}</span>`;
+                if (pos === 1 && p.played > 0) rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-gold-500/20 text-gold-400 font-bold border border-gold-500/40">1</span>`;
+                if (pos === 2 && p.played > 0) rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-400/20 text-slate-200 font-bold border border-slate-400/40">2</span>`;
+                if (pos === 3 && p.played > 0) rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-700/30 text-amber-400 font-bold border border-amber-600/40">3</span>`;
+
+                // Barra de porcentaje de victoria
+                const winBarColor = p.winRate >= 60 ? 'bg-pitch-400' : (p.winRate >= 40 ? 'bg-sky-400' : 'bg-slate-500');
+
+                // Dots de últimos 5 partidos
+                const formDots = p.recentForm.length > 0
+                    ? p.recentForm.map(r => {
+                        if (r === 'W') return `<span class="w-4 h-4 rounded-full bg-pitch-500/20 text-pitch-400 border border-pitch-500/40 text-[9px] font-bold flex items-center justify-center" title="Victoria">G</span>`;
+                        if (r === 'D') return `<span class="w-4 h-4 rounded-full bg-slate-700 text-slate-300 text-[9px] font-bold flex items-center justify-center" title="Empate">E</span>`;
+                        return `<span class="w-4 h-4 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/40 text-[9px] font-bold flex items-center justify-center" title="Derrota">P</span>`;
+                    }).join('')
+                    : `<span class="text-[11px] text-slate-600">-</span>`;
+
+                const avatarThumb = p.photo
+                    ? `<img src="${p.photo}" alt="${escapeHtml(p.nickname)}" class="w-9 h-9 rounded-full object-cover object-top border border-gold-400/60 shrink-0">`
+                    : `<div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-display font-bold text-xs text-pitch-400 group-hover:border-gold-400 transition shrink-0">
+                           ${escapeHtml(p.nickname.substring(0, 2).toUpperCase())}
+                       </div>`;
+
+                return `
+                    <tr onclick="openPlayerCardModal('${p.id}')" class="hover:bg-slate-800/50 transition cursor-pointer group">
+                        <td class="py-3.5 px-4 text-center font-display text-base">${rankBadge}</td>
+                        <td class="py-3.5 px-3">
+                            <div class="flex items-center gap-2.5">
+                                ${avatarThumb}
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="font-bold text-white group-hover:text-gold-400 transition leading-tight">${escapeHtml(p.nickname)}</p>
+                                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-semibold">${escapeHtml(p.position)}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400">${escapeHtml(p.name)}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-2 text-center">
+                            <span class="font-display text-sm font-bold px-2 py-0.5 rounded-md ${p.cardTier === 'toty' ? 'bg-blue-900/70 text-amber-300 border border-gold-400/60' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+                                ${p.ovr}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-3 text-center">
+                            <span class="font-display text-base font-bold text-white bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700/80">${p.points}</span>
+                        </td>
+                        <td class="py-3.5 px-3 text-center font-semibold text-slate-300">${p.played}</td>
+                        <td class="py-3.5 px-3 text-center hidden sm:table-cell text-xs">
+                            <span class="text-pitch-400 font-bold">${p.won}</span> - 
+                            <span class="text-slate-400">${p.drawn}</span> - 
+                            <span class="text-rose-400">${p.lost}</span>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="flex flex-col items-center gap-1">
+                                <span class="text-xs font-bold ${p.winRate >= 50 ? 'text-pitch-400' : 'text-slate-300'}">${p.winRate}%</span>
+                                <div class="w-14 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full ${winBarColor} rounded-full" style="width: ${p.winRate}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-3 text-center font-display text-base font-bold text-emerald-400">${p.goals}</td>
+                        <td class="py-3.5 px-3 text-center hidden md:table-cell text-xs text-slate-400">${p.goalsPerMatch}</td>
+                        <td class="py-3.5 px-3 text-center font-semibold text-sky-400">${p.assists}</td>
+                        <td class="py-3.5 px-3 text-center">
+                            ${p.mvps > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold-500/15 text-gold-400 text-xs font-bold border border-gold-500/30">★ ${p.mvps}</span>` : `<span class="text-slate-600">-</span>`}
+                        </td>
+                        <td class="py-3.5 px-4 hidden lg:table-cell">
+                            <div class="flex items-center justify-center gap-1">${formDots}</div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        // Renderizar Historial de Partidos
+        function renderMatchesHistory() {
+            const container = document.getElementById('matches-list');
+            const empty = document.getElementById('matches-empty');
+
+            if (matchesList.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            const playerLookup = Object.fromEntries(playersList.map(p => [p.id, p.name]));
+
+            container.innerHTML = matchesList.map(m => {
+                const mvpName = m.mvpId && playerLookup[m.mvpId] ? playerLookup[m.mvpId] : null;
+                const formatList = (arr) => (arr || []).map(item => {
+                    const name = playerLookup[item.id] || 'Jugador';
+                    const badges = [];
+                    if (item.goals > 0) badges.push(`⚽${item.goals}`);
+                    if (item.assists > 0) badges.push(`👟${item.assists}`);
+                    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-800 text-xs text-slate-300">${escapeHtml(name)} <span class="text-[11px] text-pitch-400 font-semibold">${badges.join(' ')}</span></span>`;
+                }).join(' ');
+
+                return `
+                    <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 border border-slate-800/90 hover:border-slate-700 transition">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span class="flex items-center gap-1.5 font-medium">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-pitch-400"></i>
+                                ${formatDateEs(m.date)}
+                            </span>
+                            <div class="flex items-center gap-2">
+                                ${mvpName ? `<span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 text-gold-400 border border-gold-500/30 font-semibold">★ MVP: ${escapeHtml(mvpName)}</span>` : ''}
+                                <button onclick="deleteMatch('${m.id}')" class="p-1 text-slate-500 hover:text-rose-400 transition" title="Eliminar partido">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Marcador -->
+                        <div class="flex items-center justify-between bg-slate-950/80 px-4 py-3 rounded-xl border border-slate-800/80">
+                            <div class="flex-1 text-left">
+                                <p class="font-display text-base sm:text-lg font-bold uppercase text-sky-400 truncate">${escapeHtml(m.teamAName || 'Equipo A')}</p>
+                            </div>
+                            <div class="flex items-center gap-3 px-3">
+                                <span class="font-display text-2xl sm:text-3xl font-bold ${m.teamAScore > m.teamBScore ? 'text-pitch-400' : 'text-white'}">${m.teamAScore}</span>
+                                <span class="text-xs font-bold text-slate-600">-</span>
+                                <span class="font-display text-2xl sm:text-3xl font-bold ${m.teamBScore > m.teamAScore ? 'text-pitch-400' : 'text-white'}">${m.teamBScore}</span>
+                            </div>
+                            <div class="flex-1 text-right">
+                                <p class="font-display text-base sm:text-lg font-bold uppercase text-amber-400 truncate">${escapeHtml(m.teamBName || 'Equipo B')}</p>
+                            </div>
+                        </div>
+
+                        <!-- Alineaciones y Goleadores -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div class="space-y-1.5">
+                                <p class="text-[10px] uppercase font-bold text-sky-400/80">Local</p>
+                                <div class="flex flex-wrap gap-1.5">${formatList(m.playersA) || '<span class="text-xs text-slate-600">Sin registro</span>'}</div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <p class="text-[10px] uppercase font-bold text-amber-400/80">Visita</p>
+                                <div class="flex flex-wrap gap-1.5">${formatList(m.playersB) || '<span class="text-xs text-slate-600">Sin registro</span>'}</div>
+                            </div>
+                        </div>
+
+                        ${m.notes ? `<p class="text-xs text-slate-400 italic border-t border-slate-800/70 pt-2.5">"${escapeHtml(m.notes)}"</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // GESTIÓN DE JUGADORES (CREAR, EDITAR, SUBIR FOTO) Y CARTA ULTIMATE TEAM
+        // =====================================================================
+        window.openPlayersModal = function() {
+            document.getElementById('players-modal').classList.remove('hidden');
+            renderManagePlayersList();
+        };
+
+        window.closePlayersModal = function() {
+            document.getElementById('players-modal').classList.add('hidden');
+            resetPlayerForm();
+        };
+
+        // Comprimir y convertir foto subida a Base64 ligero para sincronizar en Firestore
+        window.handlePhotoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 320;
+                    let w = img.width;
+                    let h = img.height;
+
+                    if (w > h) {
+                        if (w > MAX_SIZE) { h *= MAX_SIZE / w; w = MAX_SIZE; }
+                    } else {
+                        if (h > MAX_SIZE) { w *= MAX_SIZE / h; h = MAX_SIZE; }
+                    }
+
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    uploadedPhotoBase64 = canvas.toDataURL('image/webp', 0.82);
+                    updatePhotoPreviewUI(uploadedPhotoBase64);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function updatePhotoPreviewUI(base64) {
+            const preview = document.getElementById('player-photo-preview');
+            const clearBtn = document.getElementById('btn-clear-photo');
+            if (base64) {
+                preview.innerHTML = `<img src="${base64}" class="w-full h-full object-cover object-top">`;
+                clearBtn.classList.remove('hidden');
+            } else {
+                preview.innerHTML = `<i data-lucide="camera" class="w-5 h-5 text-slate-500"></i>`;
+                clearBtn.classList.add('hidden');
+                lucide.createIcons();
+            }
+        }
+
+        window.clearPlayerPhoto = function() {
+            uploadedPhotoBase64 = null;
+            document.getElementById('new-player-photo').value = '';
+            updatePhotoPreviewUI(null);
+        };
+
+        window.editPlayerInModal = function(playerId) {
+            const p = playersList.find(item => item.id === playerId);
+            if (!p) return;
+
+            document.getElementById('players-modal').classList.remove('hidden');
+            document.getElementById('edit-player-id').value = p.id;
+            document.getElementById('new-player-input').value = p.name;
+            document.getElementById('new-player-nickname').value = p.nickname || p.name.split(' ')[0].toUpperCase();
+            document.getElementById('new-player-pos').value = p.position || 'MED';
+            uploadedPhotoBase64 = p.photo || null;
+            updatePhotoPreviewUI(uploadedPhotoBase64);
+
+            document.getElementById('player-form-title').textContent = `Editando Carta: ${p.nickname || p.name}`;
+            document.getElementById('btn-submit-player').textContent = 'Actualizar Jugador';
+            document.getElementById('btn-cancel-edit-player').classList.remove('hidden');
+        };
+
+        window.resetPlayerForm = function() {
+            document.getElementById('edit-player-id').value = '';
+            document.getElementById('new-player-input').value = '';
+            document.getElementById('new-player-nickname').value = '';
+            document.getElementById('new-player-pos').value = 'DEL';
+            clearPlayerPhoto();
+            document.getElementById('player-form-title').textContent = '+ Nuevo Jugador';
+            document.getElementById('btn-submit-player').textContent = 'Guardar Jugador';
+            document.getElementById('btn-cancel-edit-player').classList.add('hidden');
+        };
+
+        window.handleSavePlayerForm = async function(e) {
+            e.preventDefault();
+            if (!db || !currentUser) return;
+
+            const editId = document.getElementById('edit-player-id').value;
+            const name = document.getElementById('new-player-input').value.trim();
+            const rawNick = document.getElementById('new-player-nickname').value.trim();
+            const nickname = rawNick ? rawNick.toUpperCase() : name.split(' ')[0].toUpperCase();
+            const position = document.getElementById('new-player-pos').value;
+
+            if (!name) return;
+
+            try {
+                if (editId) {
+                    const playerRef = doc(db, 'artifacts', appId, 'public', 'data', 'players', editId);
+                    await updateDoc(playerRef, {
+                        name,
+                        nickname,
+                        position,
+                        photo: uploadedPhotoBase64 || null
+                    });
+                    showToast(`Carta de "${nickname}" actualizada`, "success");
+                } else {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'players'), {
+                        name,
+                        nickname,
+                        position,
+                        photo: uploadedPhotoBase64 || null,
+                        createdAt: Date.now()
+                    });
+                    showToast(`"${nickname}" (${name}) añadido al plantel`, "success");
+                }
+                resetPlayerForm();
+            } catch (err) {
+                console.error(err);
+                showToast("Error al guardar jugador", "error");
+            }
+        };
+
+        function renderManagePlayersList() {
+            const container = document.getElementById('manage-players-list');
+            const countBadge = document.getElementById('players-total-count');
+            if (countBadge) countBadge.textContent = playersList.length;
+            if (!container) return;
+
+            if (playersList.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No hay jugadores en el plantel.</p>`;
+                return;
+            }
+
+            container.innerHTML = playersList.map(p => {
+                const nick = p.nickname || p.name.split(' ')[0].toUpperCase();
+                const thumb = p.photo
+                    ? `<img src="${p.photo}" class="w-9 h-9 rounded-full object-cover object-top border border-gold-400/50">`
+                    : `<div class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center font-display text-xs font-bold text-pitch-400">${escapeHtml(nick.slice(0,2))}</div>`;
+
+                return `
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${thumb}
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-sm font-bold text-gold-400 truncate">${escapeHtml(nick)}</span>
+                                    <span class="px-1.5 py-0.2 rounded bg-slate-800 text-[10px] font-bold text-pitch-400">${p.position || 'MED'}</span>
+                                </div>
+                                <p class="text-xs text-slate-400 truncate">${escapeHtml(p.name)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="editPlayerInModal('${p.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 transition" title="Editar foto o datos">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deletePlayer('${p.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition" title="Eliminar jugador">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.deletePlayer = async function(playerId) {
+            if (!db || !currentUser) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'players', playerId));
+                showToast("Jugador eliminado", "info");
+            } catch (e) {
+                showToast("Error al eliminar jugador", "error");
+            }
+        };
+
+        // Modal de Carta Oficial Ultimate Team / TOTY
+        window.openPlayerCardModal = function(playerId) {
+            const p = computedStats.find(st => st.id === playerId);
+            if (!p) return;
+            currentOpenedPlayerId = playerId;
+
+            document.getElementById('player-card-content').innerHTML = buildFutShieldCardHTML(p, false);
+
+            document.getElementById('player-card-footer-stats').innerHTML = `
+                <div>
+                    <p class="text-[10px] text-slate-400">PARTIDOS</p>
+                    <p class="font-display text-lg font-bold text-white">${p.played}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-slate-400">GOLES</p>
+                    <p class="font-display text-lg font-bold text-emerald-400">${p.goals}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-slate-400">ASIST.</p>
+                    <p class="font-display text-lg font-bold text-sky-400">${p.assists}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-slate-400">% VIC</p>
+                    <p class="font-display text-lg font-bold text-gold-400">${p.winRate}%</p>
+                </div>
+            `;
+
+            const editBtn = document.getElementById('btn-card-edit-player');
+            editBtn.onclick = () => {
+                closePlayerCardModal();
+                editPlayerInModal(playerId);
+            };
+
+            document.getElementById('player-card-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closePlayerCardModal = function() {
+            document.getElementById('player-card-modal').classList.add('hidden');
+        };
+
+        // Descargar Carta como imagen PNG
+        window.downloadPlayerCardPNG = async function() {
+            const p = computedStats.find(st => st.id === currentOpenedPlayerId);
+            const target = document.getElementById('exportable-fut-card-area');
+            if (!target || !p) return;
+
+            try {
+                showToast("Generando imagen PNG de la carta...", "info");
+                const canvas = await html2canvas(target, {
+                    backgroundColor: null,
+                    scale: 2,
+                    useCORS: true
+                });
+                const link = document.createElement('a');
+                link.download = `Carta_${p.nickname}_PichangaPro.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast("¡Carta descargada en PNG!", "success");
+            } catch (e) {
+                console.error(e);
+                showToast("No se pudo exportar la imagen", "error");
+            }
+        };
+
+        // Compartir estadísticas de la carta por WhatsApp
+        window.sharePlayerCardWhatsApp = function() {
+            const p = computedStats.find(st => st.id === currentOpenedPlayerId);
+            if (!p) return;
+            const text = `🏆 *CARTA OFICIAL PICHANGA PRO* 🏆\n\n` +
+                         `🔥 *${p.nickname}* (${p.name})\n` +
+                         `⭐ Media: *${p.ovr} ${p.position}*\n` +
+                         `⚡ RIT ${p.rit} | 🎯 TIR ${p.tir} | 👟 PAS ${p.pas}\n` +
+                         `🪄 REG ${p.reg} | 🛡️ DEF ${p.def} | 💪 FÍS ${p.fis}\n\n` +
+                         `📊 PJ: ${p.played} | ⚽ Goles: ${p.goals} | 🅰️ Asist: ${p.assists} | 📈 % Vic: ${p.winRate}%\n` +
+                         `👉 Mira el ranking completo aquí: ${window.location.href}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        };
+
+        // =====================================================================
+        // DATOS INICIALES CON NICOLAS PALOMINOS "PALOMO"
+        // =====================================================================
+        window.seedDemoData = async function(isSilent = false) {
+            if (!db || !currentUser) return;
+            try {
+                const playersRef = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+                const matchesRef = collection(db, 'artifacts', appId, 'public', 'data', 'matches');
+
+                // Jugador principal solicitado: Nicolas Palominos "Palomo" + compañeros listos para jugar
+                const initialPlayers = [
+                    { name: 'Nicolas Palominos', nickname: 'PALOMO', position: 'DEL' },
+                    { name: 'Jugador 2 (Editar)', nickname: 'CAPITÁN', position: 'MCO' },
+                    { name: 'Jugador 3 (Editar)', nickname: 'MURALLA', position: 'DEF' },
+                    { name: 'Jugador 4 (Editar)', nickname: 'ARAÑA', position: 'POR' },
+                    { name: 'Jugador 5 (Editar)', nickname: 'TURBO', position: 'ED' },
+                    { name: 'Jugador 6 (Editar)', nickname: 'MAGO', position: 'MED' }
+                ];
+
+                const createdIds = [];
+                for (const dp of initialPlayers) {
+                    const docRef = await addDoc(playersRef, { ...dp, photo: null, createdAt: Date.now() });
+                    createdIds.push(docRef.id);
+                }
+
+                // Partido inaugural para que PALOMO luzca su carta TOTY desde el inicio
+                await addDoc(matchesRef, {
+                    date: new Date().toISOString().split('T')[0],
+                    teamAName: 'Equipo Blanco',
+                    teamBName: 'Equipo Oscuro',
+                    teamAScore: 6,
+                    teamBScore: 4,
+                    playersA: [
+                        { id: createdIds[0], goals: 3, assists: 2 }, // Nicolas Palominos "PALOMO"
+                        { id: createdIds[1], goals: 2, assists: 2 },
+                        { id: createdIds[2], goals: 1, assists: 0 }
+                    ],
+                    playersB: [
+                        { id: createdIds[4], goals: 2, assists: 1 },
+                        { id: createdIds[5], goals: 2, assists: 1 },
+                        { id: createdIds[3], goals: 0, assists: 0 }
+                    ],
+                    mvpId: createdIds[0],
+                    notes: 'Partidazo inaugural con triplete y MVP de Nicolas Palominos "PALOMO".',
+                    createdAt: Date.now()
+                });
+
+                if (!isSilent) showToast("Plantel inicial cargado con PALOMO", "success");
+            } catch (e) {
+                console.error("Error cargando datos iniciales:", e);
+            }
+        };
+
+        window.switchTab = function(tab) {
+            const btnRanking = document.getElementById('tab-ranking');
+            const btnMatches = document.getElementById('tab-matches');
+            const viewRanking = document.getElementById('view-ranking');
+            const viewMatches = document.getElementById('view-matches');
+            const controls = document.getElementById('ranking-controls');
+
+            if (tab === 'ranking') {
+                btnRanking.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-pitch-500 text-slate-950 transition flex items-center gap-2";
+                btnMatches.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition flex items-center gap-2";
+                viewRanking.classList.remove('hidden');
+                viewMatches.classList.add('hidden');
+                controls.classList.remove('hidden');
+            } else {
+                btnMatches.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-pitch-500 text-slate-950 transition flex items-center gap-2";
+                btnRanking.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition flex items-center gap-2";
+                viewMatches.classList.remove('hidden');
+                viewRanking.classList.add('hidden');
+                controls.classList.add('hidden');
+            }
+        };
+
+        window.openRulesModal = () => document.getElementById('rules-modal').classList.remove('hidden');
+        window.closeRulesModal = () => document.getElementById('rules-modal').classList.add('hidden');
+        window.openResetConfirmModal = () => document.getElementById('reset-modal').classList.remove('hidden');
+        window.closeResetConfirmModal = () => document.getElementById('reset-modal').classList.add('hidden');
+
+        window.confirmResetMatches = async function() {
+            if (!db || !currentUser) return;
+            try {
+                const matchesRef = collection(db, 'artifacts', appId, 'public', 'data', 'matches');
+                const snap = await getDocs(matchesRef);
+                for (const d of snap.docs) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'matches', d.id));
+                }
+                closeResetConfirmModal();
+                showToast("Temporada reiniciada a cero", "info");
+            } catch (e) {
+                showToast("Error al reiniciar partidos", "error");
+            }
+        };
+
+        window.copyShareLink = function() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast("Enlace copiado para compartir con tu equipo", "success");
+        };
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'border-pitch-500/50 bg-slate-900 text-pitch-400'
+                         : type === 'error' ? 'border-rose-500/50 bg-slate-900 text-rose-400'
+                         : 'border-sky-500/50 bg-slate-900 text-sky-400';
+
+            toast.className = `px-4 py-3 rounded-xl border ${colors} shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function formatDateEs(dateStr) {
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-');
+            const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            return `${Number(d)} ${months[Number(m) - 1]} ${y}`;
+        }
+
+        // Arrancar aplicación
+        initApp();
+    </script>
+</body>
+</html>
