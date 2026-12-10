@@ -494,29 +494,32 @@ function addPlayer(){
   var p={id:'p'+uid(),n:n};form.extra.push(p);form.name='';form.err='';focusKey='f-new';render();
 }
 function errMsg(e){
-  var c=e&&e.code;
-  if(c==='auth')return 'Falta el token de editor o venció. Entra a "Soy editor" y pégalo de nuevo.';
-  if(c==='perm')return 'El token no tiene permiso sobre el repositorio. Revisa que sea de '+GH.repo+' con permiso Contents: lectura y escritura.';
-  if(c==='conflict')return 'Alguien guardó antes que tú. Recarga la página y vuelve a intentarlo.';
-  return 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.';
+  var c=e&&e.code,st=e&&e.status?' (GitHub respondió '+e.status+')':'';
+  if(c==='auth')return 'El token no es válido o venció'+st+'. Crea uno nuevo y pégalo de nuevo en "Soy editor".';
+  if(c==='perm')return 'El token no puede escribir en '+GH.repo+st+'. Revisa que sea un token de ese repositorio con permiso Contents: Read and write, y que el repositorio exista con ese nombre.';
+  if(c==='conflict')return 'GitHub rechazó el cambio'+st+'. Recarga la página y vuelve a intentarlo.';
+  if(c==='offline')return 'No se pudo conectar con GitHub. Revisa tu conexión e intenta de nuevo.';
+  return 'No se pudo guardar'+st+'. Intenta de nuevo.';
 }
-var GH={repo:'zamorc/estadisticas',branch:'main',path:'data/stats.json'};
+var GH={repo:'zamorc/estadisticas',path:'data/stats.json'};
 function getToken(){try{return localStorage.getItem('gh_token')||''}catch(e){return ''}}
 function setToken(t){try{if(t)localStorage.setItem('gh_token',t);else localStorage.removeItem('gh_token')}catch(e){}}
 function b64(str){var bytes=new TextEncoder().encode(str),bin='',i;for(i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return btoa(bin)}
 function ghFetch(method,body){
-  var url='https://api.github.com/repos/'+GH.repo+'/contents/'+GH.path+(method==='GET'?'?ref='+GH.branch:'');
+  var url='https://api.github.com/repos/'+GH.repo+'/contents/'+GH.path;
   return fetch(url,{method:method,headers:{'Authorization':'Bearer '+getToken(),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined,cache:'no-store'}).then(function(r){
     if(r.ok)return r.json();
     var code=r.status===401?'auth':(r.status===403||r.status===404?'perm':(r.status===409||r.status===422?'conflict':'net'));
-    throw {code:code};
-  });
+    throw {code:code,status:r.status};
+  },function(){throw {code:'offline'}});
 }
 function persist(next){
   if(demo){S=next;return Promise.resolve()}
   if(!getToken())return Promise.reject({code:'auth'});
-  return ghFetch('GET').then(function(cur){
-    return ghFetch('PUT',{message:'Actualiza estadísticas',content:b64(JSON.stringify(next)),sha:cur.sha,branch:GH.branch});
+  var enc=b64(JSON.stringify(next));
+  return ghFetch('GET').catch(function(e){if(e&&e.status===404)return {sha:null};throw e}).then(function(cur){
+    var body={message:'Actualiza estadísticas',content:enc};if(cur.sha)body.sha=cur.sha;
+    return ghFetch('PUT',body);
   }).then(function(){S=next});
 }
 function saveForm(){
