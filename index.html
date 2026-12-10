@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tabla de la Cancha</title>
-<meta name="description" content="Ranking de partidos del grupo: goles, partidos jugados, porcentaje de victorias, asistencias y récords.">
+<meta name="description" content="Ranking de partidos del grupo: goles, partidos jugados, porcentaje de victorias, asistencias, cartas de jugador y récords.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* Layout: banda verde de cancha arriba (marcador + podio), debajo ranking en lista con barras, partidos y récords. */
@@ -165,9 +165,49 @@ footer{padding-block:12px 28px;font-size:13px;color:var(--muted);display:flex;ga
 .toast{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:20}
 .toast span{background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* podio con foto */
+.pod-ph{display:block;width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;margin:0 auto 6px;border:2px solid var(--hero-line)}
+.pod.p1 .pod-ph{width:68px;height:68px;border-color:var(--on-accent)}
+
+/* cartas */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr));gap:18px 12px;justify-items:center}
+.cardw{width:100%;max-width:250px;container-type:inline-size}
+.card{position:relative;width:100%;aspect-ratio:5/7;clip-path:polygon(50% 0,86% 4%,100% 11%,100% 88%,50% 100%,0 88%,0 11%,14% 4%);background:var(--edge);color:var(--ct)}
+.card-in{position:absolute;inset:1.8cqw;clip-path:polygon(50% 0,86% 4%,100% 11%,100% 88%,50% 100%,0 88%,0 11%,14% 4%);background:var(--bgc);overflow:hidden}
+.card-in::before{content:"";position:absolute;inset:0;background:var(--shards)}
+.c-ph{position:absolute;right:6cqw;top:6cqw;width:64cqw;height:66cqw;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.c-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.ph-init{display:grid;place-items:center;height:100%;font-family:var(--font-d);font-weight:800;font-size:36cqw;opacity:.35;letter-spacing:.02em}
+.c-rate{position:absolute;left:11cqw;top:13cqw;z-index:2;text-align:center;line-height:1;font-family:var(--font-d)}
+.c-rate b{display:block;font-weight:800;font-size:20cqw}
+.c-rate span{display:block;font-weight:700;font-size:8cqw;letter-spacing:.08em;margin-top:1cqw;padding-top:1.2cqw;border-top:.7cqw solid var(--ca)}
+.c-rate em{display:block;font-style:normal;font-weight:600;font-size:5.5cqw;letter-spacing:.08em;text-transform:uppercase;margin-top:1.5cqw;opacity:.8}
+.c-name{position:absolute;left:6cqw;right:6cqw;top:71cqw;text-align:center;font-family:var(--font-d);font-weight:800;font-size:11.5cqw;line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-st{position:absolute;left:13cqw;right:13cqw;top:85cqw;padding-top:2.4cqw;border-top:.6cqw solid var(--ca);display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:.8cqw 9cqw;font-family:var(--font-d)}
+.c-st div{display:flex;align-items:baseline;gap:2.4cqw}
+.c-st b{font-weight:800;font-size:10cqw;line-height:1.05;font-variant-numeric:tabular-nums;min-width:2.1ch}
+.c-st span{font-weight:600;font-size:7cqw;letter-spacing:.06em;opacity:.85}
+.t-elite{--edge:linear-gradient(160deg,#fff0a0,#c58b00 60%,#ffe27a);--bgc:linear-gradient(165deg,#0a1b52 0%,#1647c9 55%,#0a1b52 100%);--ct:#ffffff;--ca:#ffd23f;--shards:linear-gradient(115deg,transparent 38%,rgba(255,210,63,.38) 39%,transparent 55%),linear-gradient(62deg,transparent 58%,rgba(120,200,255,.28) 59%,transparent 74%)}
+.t-oro{--edge:linear-gradient(160deg,#fff4bd,#a87a0c 60%,#ffe27a);--bgc:linear-gradient(165deg,#f7d874 0%,#d0a323 55%,#8f6a10 100%);--ct:#2b1d00;--ca:#4a3300;--shards:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 41%,transparent 54%)}
+.t-plata{--edge:linear-gradient(160deg,#ffffff,#7d8995 60%,#e8edf1);--bgc:linear-gradient(165deg,#eef2f5 0%,#adb7c1 55%,#76828e 100%);--ct:#1b2530;--ca:#2f3b47;--shards:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.45) 41%,transparent 54%)}
+.t-bronce{--edge:linear-gradient(160deg,#ffdcb0,#7c4a26 60%,#f1b987);--bgc:linear-gradient(165deg,#dba06a 0%,#a9693b 55%,#6a3f20 100%);--ct:#2a1608;--ca:#3d2312;--shards:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.25) 41%,transparent 54%)}
+.t-nuevo{--edge:linear-gradient(160deg,#9fb5a9,#33443b 60%,#9fb5a9);--bgc:linear-gradient(165deg,#3b4d43 0%,#24332b 100%);--ct:#e8f0e1;--ca:#9fb5a9;--shards:none}
+
+/* panel de jugadores */
+.prow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px}
+.thumb{width:56px;height:72px;border-radius:8px;overflow:hidden;background:var(--track);display:grid;place-items:center;font-family:var(--font-d);font-weight:800;font-size:24px;color:var(--muted)}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.pcol{min-width:0;display:flex;flex-direction:column;gap:8px}
+.pcol input[type=text],.field select,.pcol select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;min-width:0;max-width:100%}
+.prow-acts{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.filebtn{position:relative;display:inline-block;cursor:pointer}
+.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.filebtn:focus-within{outline:3px solid var(--bar);outline-offset:2px}
+.mini{min-height:36px;display:inline-flex;align-items:center}
 .tabs{max-width:100%;overflow-x:auto}
 @media (max-width:520px){
-  .tabs a{font-size:17px;padding:6px 11px}
+  .tabs a{font-size:16px;padding:6px 9px}
   .pod .nm{font-size:18px} .pod .v{font-size:24px} .pod.p1 .n{font-size:54px}
   .score .res{font-size:38px} .score .t{font-size:17px}
   .val{font-size:34px} .nm{font-size:22px}
@@ -212,11 +252,30 @@ var dstr=function(t){return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.ge
 var fmtDate=function(d){try{return new Date(d+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')}catch(e){return d}};
 var dec=function(v){return v.toFixed(2).replace('.',',')};
 var sgn=function(v){return v>0?'+'+v:String(v)};
+function okPhoto(x){return (typeof x==='string'&&x.indexOf('data:image/jpeg;base64,')===0&&x.length<260000)?x:''}
+function initials(n){var w=String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2);return w.map(function(x){return x.charAt(0)}).join('').toUpperCase()||'?'}
+var POS=[['','Sin posición'],['POR','Arquero'],['DEF','Defensa'],['MED','Mediocampista'],['DEL','Delantero']];
+function readPhoto(file){
+  return new Promise(function(res,rej){
+    if(!/^image\//.test(file.type))return rej(new Error('tipo'));
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      var W=300,H=400,c=document.createElement('canvas');c.width=W;c.height=H;
+      var x=c.getContext('2d'),r=Math.max(W/img.width,H/img.height),w=img.width*r,hh=img.height*r;
+      x.fillStyle='#1a2a22';x.fillRect(0,0,W,H);
+      x.drawImage(img,(W-w)/2,(H-hh)*0.2,w,hh);
+      URL.revokeObjectURL(url);
+      try{res(c.toDataURL('image/jpeg',0.8))}catch(e){rej(e)}
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('lectura'))};
+    img.src=url;
+  });
+}
 
 /* ---------- estado ---------- */
 var S={name:'Tabla de la Cancha',players:[],matches:[]};
 var realS=null,demo=false,loaded=false,canWrite=false,editorManual=false;
-var view=(['ranking','partidos','records'].indexOf(location.hash.slice(1))>=0)?location.hash.slice(1):'ranking';
+var view=(['ranking','cartas','partidos','records'].indexOf(location.hash.slice(1))>=0)?location.hash.slice(1):'ranking';
 var tokenPanel=false,tokenMsg='';
 var metric='puntos',openId=null,form=null,confirmDel=null,busy=false,focusKey=null,toastT=null;
 
@@ -234,7 +293,7 @@ function teamScore(m,side){
 }
 function compute(data){
   var P={},list=[];
-  data.players.forEach(function(p){P[p.id]={id:p.id,n:p.n,pj:0,pg:0,pe:0,pp:0,g:0,a:0,gf:0,gc:0,form:[],best:0,cur:0};});
+  data.players.forEach(function(p){P[p.id]={id:p.id,n:p.n,ph:okPhoto(p.ph),pos:p.pos||'',pj:0,pg:0,pe:0,pp:0,g:0,a:0,gf:0,gc:0,form:[],best:0,cur:0};});
   var ms=data.matches.slice().sort(function(x,y){return x.d===y.d?x.id.localeCompare(y.id):x.d.localeCompare(y.d)})
     .map(function(m){return {m:m,sa:teamScore(m,'a'),sb:teamScore(m,'b')}});
   var goals=0;
@@ -340,6 +399,42 @@ function recordsView(C){
   return h('div',{class:'recs'},cards);
 }
 
+/* ---------- cartas ---------- */
+function cardStats(C){
+  var played=C.list.filter(function(p){return p.pj>0}),out={};
+  var F={gol:function(p){return p.gpp},asi:function(p){return p.a/p.pj},vic:function(p){return p.pct},par:function(p){return p.pj},rac:function(p){return p.best},dif:function(p){return p.dg/p.pj}};
+  var rng={};
+  Object.keys(F).forEach(function(k){var vs=played.map(F[k]);rng[k]=[Math.min.apply(null,vs),Math.max.apply(null,vs)]});
+  C.list.forEach(function(p){
+    if(!p.pj){out[p.id]=null;return}
+    var o={};
+    Object.keys(F).forEach(function(k){var lo=rng[k][0],hi=rng[k][1];o[k]=hi>lo?Math.round(40+59*(F[k](p)-lo)/(hi-lo)):70});
+    o.ovr=Math.round(.25*o.gol+.15*o.asi+.3*o.vic+.1*o.par+.1*o.rac+.1*o.dif);
+    out[p.id]=o;
+  });
+  return out;
+}
+function cardEl(p,s){
+  var tier=!s?'nuevo':(s.ovr>=85?'elite':(s.ovr>=70?'oro':(s.ovr>=55?'plata':'bronce')));
+  var rows=[['gol','GOL'],['asi','ASI'],['vic','VIC'],['par','PAR'],['rac','RAC'],['dif','DIF']];
+  return h('div',{class:'cardw'},
+    h('div',{class:'card t-'+tier,role:'img','aria-label':p.n+(s?', valoración '+s.ovr:', sin partidos todavía')},
+      h('div',{class:'card-in'},
+        h('div',{class:'c-ph'},p.ph?h('img',{src:p.ph,alt:''}):h('span',{class:'ph-init'},initials(p.n))),
+        h('div',{class:'c-rate'},h('b',null,s?s.ovr:'–'),h('span',null,p.pos||'JUG'),s&&p.pj<MIN_PJ&&h('em',null,'prov.')),
+        h('div',{class:'c-name'},p.n),
+        h('div',{class:'c-st'},rows.map(function(r){return h('div',null,h('b',null,s?s[r[0]]:'–'),h('span',null,r[1]))})))));
+}
+function cardsView(C){
+  var st=cardStats(C);
+  var list=C.list.slice().sort(function(x,y){var a=st[x.id]?st[x.id].ovr:-1,b=st[y.id]?st[y.id].ovr:-1;return b-a||x.n.localeCompare(y.n)});
+  if(!list.length)return [h('div',{class:'empty'},h('h2',null,'Aún no hay cartas'),
+    h('p',null,'Registra a los jugadores con su posición y su foto. Cada carta se completa sola con los números de sus partidos.'),
+    canEdit()&&!pform&&h('button',{class:'btn',onclick:openPlayers},'Registrar jugadores'))];
+  return [h('div',{class:'cards'},list.map(function(p){return cardEl(p,st[p.id])})),
+    h('p',{class:'note'},'Cada número va de 40 a 99 comparado con el resto del grupo. GOL: goles por partido. ASI: asistencias por partido. VIC: % de victorias. PAR: partidos jugados. RAC: mejor racha de victorias. DIF: diferencia de gol del equipo por partido. La valoración general combina los seis. "prov." marca a quien lleva menos de '+MIN_PJ+' partidos.')];
+}
+
 /* ---------- registro de partido ---------- */
 function canEdit(){return canWrite||demo}
 function openForm(m){
@@ -408,7 +503,7 @@ function errMsg(e){
 var GH={repo:'zamorc/estadisticas',branch:'main',path:'data/stats.json'};
 function getToken(){try{return localStorage.getItem('gh_token')||''}catch(e){return ''}}
 function setToken(t){try{if(t)localStorage.setItem('gh_token',t);else localStorage.removeItem('gh_token')}catch(e){}}
-function b64(str){var bytes=new TextEncoder().encode(str),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b)});return btoa(bin)}
+function b64(str){var bytes=new TextEncoder().encode(str),bin='',i;for(i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return btoa(bin)}
 function ghFetch(method,body){
   var url='https://api.github.com/repos/'+GH.repo+'/contents/'+GH.path+(method==='GET'?'?ref='+GH.branch:'');
   return fetch(url,{method:method,headers:{'Authorization':'Bearer '+getToken(),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined,cache:'no-store'}).then(function(r){
@@ -421,7 +516,7 @@ function persist(next){
   if(demo){S=next;return Promise.resolve()}
   if(!getToken())return Promise.reject({code:'auth'});
   return ghFetch('GET').then(function(cur){
-    return ghFetch('PUT',{message:'Actualiza estadísticas',content:b64(JSON.stringify(next,null,1)),sha:cur.sha,branch:GH.branch});
+    return ghFetch('PUT',{message:'Actualiza estadísticas',content:b64(JSON.stringify(next)),sha:cur.sha,branch:GH.branch});
   }).then(function(){S=next});
 }
 function saveForm(){
@@ -448,11 +543,60 @@ function toast(msg){
   var t=$('#toast');t.replaceChildren(h('span',null,msg));clearTimeout(toastT);toastT=setTimeout(function(){t.replaceChildren()},3500);
 }
 
+/* ---------- registro de jugadores ---------- */
+var pform=null;
+function openPlayers(){
+  pform={list:S.players.map(function(p){return {id:p.id,n:p.n,pos:p.pos||'',ph:okPhoto(p.ph)}}),err:'',busy:false};
+  form=null;view='cartas';if(location.hash!=='#cartas')history.replaceState(null,'','#cartas');
+  render();var el=$('#ppanel');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'});
+}
+function hasMatches(id){return S.matches.some(function(m){return m.a.concat(m.b).some(function(x){return x[0]===id})})}
+function playersPanel(){
+  return h('section',{class:'panel',id:'ppanel','aria-label':'Jugadores'},
+    h('h2',null,'Jugadores'),
+    h('p',{class:'note'},'Anota el nombre, la posición y sube una foto de cada jugador. La carta se arma sola con sus estadísticas.'),
+    h('ul',{class:'roster'},pform.list.map(function(p,i){
+      return h('li',{class:'prow'},
+        h('div',{class:'thumb'},p.ph?h('img',{src:p.ph,alt:''}):initials(p.n)),
+        h('div',{class:'pcol'},
+          h('input',{id:'pn-'+p.id,type:'text',maxlength:'30','aria-label':'Nombre del jugador',placeholder:'Nombre',autocomplete:'off',value:p.n,oninput:function(e){p.n=e.target.value}}),
+          h('div',{class:'prow-acts'},
+            h('select',{'aria-label':'Posición de '+(p.n||'jugador'),onchange:function(e){p.pos=e.target.value}},POS.map(function(o){return h('option',{value:o[0],selected:p.pos===o[0]},o[1])})),
+            h('label',{class:'mini filebtn'},p.ph?'Cambiar foto':'Subir foto',
+              h('input',{type:'file',accept:'image/*','aria-label':'Foto de '+(p.n||'jugador'),onchange:function(e){
+                var f=e.target.files&&e.target.files[0];if(!f)return;
+                readPhoto(f).then(function(d){p.ph=d;pform.err='';render()},function(){pform.err='No se pudo leer esa imagen. Prueba con una foto JPG o PNG.';render()});
+              }})),
+            p.ph&&h('button',{type:'button',class:'mini',onclick:function(){p.ph='';render()}},'Quitar foto'),
+            !hasMatches(p.id)&&h('button',{type:'button',class:'mini danger',onclick:function(){pform.list.splice(i,1);render()}},'Eliminar'))));
+    })),
+    h('button',{type:'button',class:'btn ghost',onclick:function(){var id='p'+uid();pform.list.push({id:id,n:'',pos:'',ph:''});focusKey='pn-'+id;render()}},'Agregar jugador'),
+    pform.err&&h('p',{class:'err',role:'alert'},pform.err),
+    h('div',{class:'acts'},
+      h('button',{type:'button',class:'btn',disabled:pform.busy,onclick:savePlayers},pform.busy?'Guardando…':'Guardar jugadores'),
+      h('button',{type:'button',class:'btn ghost',disabled:pform.busy,onclick:function(){pform=null;render()}},'Cancelar')));
+}
+function savePlayers(){
+  var seen={},err='';
+  pform.list.forEach(function(p){
+    p.n=p.n.trim().replace(/\s+/g,' ');
+    if(!p.n)err='Todos los jugadores necesitan un nombre.';
+    else if(seen[p.n.toLowerCase()])err='Hay dos jugadores llamados "'+p.n+'".';
+    seen[p.n.toLowerCase()]=1;
+  });
+  if(err){pform.err=err;render();return}
+  var next={name:S.name,matches:S.matches,players:pform.list.map(function(p){
+    var o={id:p.id,n:p.n};if(p.pos)o.pos=p.pos;if(p.ph)o.ph=p.ph;return o;})};
+  pform.busy=true;pform.err='';render();
+  persist(next).then(function(){pform=null;toast('Jugadores guardados');render()},
+    function(e){pform.busy=false;pform.err=errMsg(e);render()});
+}
+
 function tokenPanelEl(){
   var inp=h('input',{id:'f-token',type:'password',placeholder:'github_pat_…','aria-label':'Token de GitHub',autocomplete:'off'});
   return h('section',{class:'panel','aria-label':'Acceso de editor'},
     h('h2',null,'Acceso de editor'),
-    h('p',{class:'note'},'Pega el token de GitHub que creaste para '+GH.repo+'. Se guarda solo en este navegador y no se muestra a nadie más.'),
+    h('p',{class:'note'},'Pega el token de GitHub que creaste para '+GH.repo+'. Se guarda solo en este navegador.'),
     h('form',{class:'addp',onsubmit:function(e){e.preventDefault();var t=inp.value.trim();if(!t){tokenMsg='Pega el token primero.';render();return}
       setToken(t);canWrite=true;tokenPanel=false;tokenMsg='';toast('Acceso de editor activado');render()}},inp,h('button',{type:'submit',class:'btn'},'Activar')),
     tokenMsg&&h('p',{class:'err',role:'alert'},tokenMsg),
@@ -462,7 +606,8 @@ function tokenPanelEl(){
 function demoData(){
   var s=11;function rnd(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
   var names=['Nico','Tomás','Fran','Ale','Bruno','Caro','Mati','Seba','Vale','Joaquín'];
-  var players=names.map(function(n,i){return {id:'d'+i,n:n}}),matches=[];
+  var posd=['DEL','MED','DEF','DEL','MED','DEF','POR','DEL','MED','DEF'];
+  var players=names.map(function(n,i){return {id:'d'+i,n:n,pos:posd[i]}}),matches=[];
   function side(ids,goals){
     var rows=ids.map(function(id){return [id,0,0]});
     for(var g=0;g<goals;g++){var i=Math.floor(rnd()*rnd()*rows.length);rows[i][1]++;
@@ -489,37 +634,45 @@ function updateHero(C){
   pod.hidden=false;
   var order=t3.length===3?[1,0,2]:(t3.length===2?[1,0]:[0]);
   pod.replaceChildren.apply(pod,order.map(function(i){var p=t3[i];
-    return h('div',{class:'pod p'+(i+1)},h('div',{class:'n'},i+1),h('div',{class:'nm'},p.n),h('div',{class:'v'},R.m.fmt(R.m.val(p))),h('div',{class:'l'},R.m.label))}));
+    return h('div',{class:'pod p'+(i+1)},p.ph&&h('img',{class:'pod-ph',src:p.ph,alt:''}),h('div',{class:'n'},i+1),h('div',{class:'nm'},p.n),h('div',{class:'v'},R.m.fmt(R.m.val(p))),h('div',{class:'l'},R.m.label))}));
 }
 function render(){
-  var C=compute(S),kids=[],app=$('#app');
+  var C=compute(S),kids=[],app=$('#app'),hasData=S.matches.length||S.players.length;
   if(demo)kids.push(h('div',{class:'banner'},h('span',null,'Estás viendo datos de ejemplo. Nada de esto se guarda.'),
-    h('button',{class:'mini',onclick:function(){demo=false;S=realS||S;form=null;render()}},'Salir del ejemplo')));
+    h('button',{class:'mini',onclick:function(){demo=false;S=realS||S;form=null;pform=null;render()}},'Salir del ejemplo')));
   if(tokenPanel)kids.push(tokenPanelEl());
   if(form)kids.push(formPanel());
+  if(pform)kids.push(playersPanel());
   if(!loaded){kids.push(h('p',{class:'note'},'Cargando la tabla…'))}
-  else if(!S.matches.length){
+  else if(!hasData){
     kids.push(h('div',{class:'empty'},h('h2',null,'Aún no hay partidos'),
-      h('p',null,'Cuando se registre el primer partido aparecen el ranking, los goleadores y los récords del grupo.'),
-      canEdit()&&!form&&h('button',{class:'btn',onclick:function(){openForm(null)}},'Registrar el primero'),
+      h('p',null,'Registra a los jugadores y el primer partido. Aparecen el ranking, las cartas, los goleadores y los récords del grupo.'),
+      canEdit()&&!form&&!pform&&h('button',{class:'btn',onclick:function(){openPlayers()}},'Registrar jugadores'),
+      canEdit()&&!form&&!pform&&h('button',{class:'btn ghost',onclick:function(){openForm(null)}},'Registrar un partido'),
       h('button',{class:'btn ghost',onclick:function(){realS=S;S=demoData();demo=true;render()}},'Ver con datos de ejemplo')));
   }else{
     kids.push(h('div',{class:'bar-row'},
-      h('nav',{class:'tabs','aria-label':'Secciones'},[['ranking','Ranking'],['partidos','Partidos'],['records','Récords']].map(function(t){
+      h('nav',{class:'tabs','aria-label':'Secciones'},[['ranking','Ranking'],['cartas','Cartas'],['partidos','Partidos'],['records','Récords']].map(function(t){
         return h('a',{href:'#'+t[0],'aria-current':view===t[0]?'page':null,onclick:function(e){e.preventDefault();location.hash=t[0]}},t[1])})),
-      canEdit()&&!form&&h('button',{class:'btn','data-k':'new',onclick:function(){openForm(null)}},'Registrar partido')));
-    kids=kids.concat(view==='partidos'?matchesView(C):(view==='records'?recordsView(C):rankView(C)));
+      canEdit()&&!form&&!pform&&h('div',{class:'acts'},
+        h('button',{class:'btn ghost','data-k':'players',onclick:function(){openPlayers()}},'Jugadores'),
+        h('button',{class:'btn','data-k':'new',onclick:function(){openForm(null)}},'Registrar partido'))));
+    var body;
+    if(view==='cartas')body=cardsView(C);
+    else if(!S.matches.length)body=h('div',{class:'empty'},h('h2',null,'Aún no hay partidos'),h('p',null,'Cuando se registre el primer partido aparecen aquí el ranking, los goleadores y los récords del grupo.'));
+    else body=view==='partidos'?matchesView(C):(view==='records'?recordsView(C):rankView(C));
+    kids=kids.concat(body);
   }
   kids.push(h('footer',null,h('span',null,'Los datos se actualizan cuando se guarda un partido.'),
     demo?null:(canWrite
-      ?h('button',{class:'linkish',onclick:function(){setToken('');canWrite=false;form=null;render()}},'Salir de modo editor')
+      ?h('button',{class:'linkish',onclick:function(){setToken('');canWrite=false;form=null;pform=null;render()}},'Salir de modo editor')
       :h('button',{class:'linkish',onclick:function(){tokenPanel=true;render();focusKey='f-token'}},'Soy editor'))));
   app.replaceChildren.apply(app,kids);
   updateHero(C);
   if(focusKey){var el=app.querySelector('[data-k="'+focusKey+'"]')||document.getElementById(focusKey);if(el&&el.focus)el.focus({preventScroll:true});focusKey=null;}
 }
 window.addEventListener('hashchange',function(){
-  var v=location.hash.slice(1);if(['ranking','partidos','records'].indexOf(v)>=0){view=v;render()}
+  var v=location.hash.slice(1);if(['ranking','cartas','partidos','records'].indexOf(v)>=0){view=v;render()}
 });
 
 /* ---------- arranque ---------- */
