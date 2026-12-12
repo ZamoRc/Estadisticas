@@ -116,6 +116,7 @@ main{padding-block:20px 8px;display:flex;flex-direction:column;gap:16px}
 .m-teams strong{color:var(--ink);font-weight:600}
 .m-act{display:flex;gap:8px;flex-wrap:wrap}
 .mini{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:600}
+.a.mini{} a.mini{color:inherit;text-decoration:none}
 .mini.danger{border-color:var(--loss);color:var(--loss)}
 
 /* récords */
@@ -213,11 +214,45 @@ footer{padding-block:12px 28px;font-size:13px;color:var(--muted);display:flex;ga
 .row-btn .cardw{grid-column:2;grid-row:1 / span 2;width:74px;max-width:74px}
 .pod .cardw{margin:6px auto 6px;max-width:86px}
 .pod.p1 .cardw{max-width:108px}
+
+/* alineación en cancha */
+.pitchm{--pp:54px;position:relative;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;border:2px solid #f1f6e8;background:repeating-linear-gradient(0deg,#1f7d3f 0 46px,#1b7239 46px 92px);min-height:240px}
+.pitchm::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.85);transform:translateY(-1px);z-index:0}
+.pitchm::after{content:"";position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border:2px solid rgba(255,255,255,.85);border-radius:50%;z-index:0}
+.half{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:6px;padding:30px 6px 12px;min-width:0}
+.half.a{--tc:var(--ta)} .half.b{--tc:var(--tb)}
+.half::before{content:"";position:absolute;left:26%;right:26%;height:22%;border:2px solid rgba(255,255,255,.7)}
+.half.a::before{top:0;border-top:0} .half.b::before{bottom:0;border-top:2px solid rgba(255,255,255,.7);border-bottom:0}
+.half-tag{position:absolute;top:6px;left:8px;z-index:2;display:flex;align-items:center;gap:6px;font-family:var(--font-d);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.half-tag .tag{width:22px;height:22px;font-size:15px;text-shadow:none}
+.line{position:relative;z-index:1;display:flex;justify-content:space-around;align-items:flex-start;gap:4px}
+.pp{width:72px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pp-ph{position:relative;width:var(--pp);height:var(--pp)}
+.pp-img{width:100%;height:100%;border-radius:50%;overflow:hidden;border:3px solid var(--tc);box-shadow:0 0 0 2px #fff;background:linear-gradient(160deg,#2c4337,#14221b);display:grid;place-items:center;font-family:var(--font-d);font-weight:800;font-size:22px;color:#e8f0e1}
+.pp-img img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.pp-r{position:absolute;right:-8px;bottom:-3px;min-width:24px;padding:0 5px;border-radius:999px;background:#10261d;color:#fff;font-family:var(--font-d);font-weight:800;font-size:14px;line-height:19px;text-align:center;border:1.5px solid #fff}
+.pp-g,.pp-a{position:absolute;left:-10px;padding:0 5px;border-radius:999px;font-family:var(--font-d);font-weight:800;font-size:12px;line-height:17px;border:1.5px solid #fff}
+.pp-g{top:-4px;background:#fff;color:#10261d} .pp-a{top:17px;background:#bfe3ff;color:#10261d}
+.pp-n{max-width:78px;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.74);color:#fff;font-size:11.5px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp.mvp .pp-img{border-color:#ffc928;box-shadow:0 0 0 2px #fff,0 0 14px 3px rgba(255,201,40,.85)}
+.crown{position:absolute;top:-17px;left:50%;width:28px;height:21px;margin-left:-14px;z-index:3;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.mvp-line{display:flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:14px}
+.mvp-line .crown{position:static;margin:0;width:22px;height:17px;filter:none}
+@media (min-width:760px){
+  .matches{grid-template-columns:1fr}
+  .pitchm{--pp:60px;flex-direction:row;min-height:380px;background:repeating-linear-gradient(90deg,#1f7d3f 0 58px,#1b7239 58px 116px)}
+  .pitchm::before{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto;transform:translateX(-1px)}
+  .half{flex-direction:row;padding:34px 8px 12px}
+  .line{flex-direction:column;justify-content:space-around;align-items:center}
+  .half.a::before,.half.b::before{top:26%;bottom:26%;height:auto;width:16%;border:2px solid rgba(255,255,255,.7)}
+  .half.a::before{left:0;right:auto;border-left:0} .half.b::before{right:0;left:auto;border-right:0}
+  .half.b .half-tag{left:auto;right:8px}
+}
 .tabs{max-width:100%;overflow-x:auto}
 @media (max-width:520px){
   .tabs a{font-size:16px;padding:6px 9px}
   .pod .nm{font-size:18px} .pod .v{font-size:24px} .pod.p1 .n{font-size:36px}
-  .score .res{font-size:38px} .score .t{font-size:17px}
+  .score .res{font-size:34px} .score .t{font-size:15px;gap:5px;white-space:nowrap}
   .live .t{font-size:15px;gap:5px} .live .res{font-size:34px} .live{gap:6px;padding:10px}
   .val{font-size:34px} .nm{font-size:22px}
 }
@@ -244,7 +279,7 @@ footer{padding-block:12px 28px;font-size:13px;color:var(--muted);display:flex;ga
 <script>
 (function(){
 'use strict';
-var MIN_PJ=3;
+var MIN_PJ=3,SHARE_URL='https://zamorc.github.io/estadisticas/';
 var $=function(s){return document.querySelector(s)};
 function h(tag,props){
   var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
@@ -290,7 +325,7 @@ var S={name:'Tabla de la Cancha',players:[],matches:[]};
 var realS=null,demo=false,loaded=false,canWrite=false,editorManual=false;
 var view=(['ranking','cartas','partidos','records'].indexOf(location.hash.slice(1))>=0)?location.hash.slice(1):'ranking';
 var tokenPanel=false,tokenMsg='';
-var metric='puntos',openId=null,form=null,confirmDel=null,busy=false,focusKey=null,toastT=null;
+var metric='puntos',openId=null,form=null,confirmDel=null,busy=false,focusKey=null,toastT=null,shareId=null;
 
 var METRICS={
   puntos:{label:'Puntos',unit:'pts',q:false,val:function(p){return p.pts},fmt:function(v){return String(v)},cmp:function(x,y){return y.pts-x.pts||y.pct-x.pct||y.g-x.g||x.n.localeCompare(y.n)}},
@@ -306,12 +341,13 @@ function teamScore(m,side){
 }
 function compute(data){
   var P={},list=[];
-  data.players.forEach(function(p){P[p.id]={id:p.id,n:p.n,ph:okPhoto(p.ph),pos:p.pos||'',k:String(p.k||''),pj:0,pg:0,pe:0,pp:0,g:0,a:0,gf:0,gc:0,form:[],best:0,cur:0};});
+  data.players.forEach(function(p){P[p.id]={id:p.id,n:p.n,ph:okPhoto(p.ph),pos:p.pos||'',k:String(p.k||''),mvp:0,pj:0,pg:0,pe:0,pp:0,g:0,a:0,gf:0,gc:0,form:[],best:0,cur:0};});
   var ms=data.matches.slice().sort(function(x,y){return x.d===y.d?x.id.localeCompare(y.id):x.d.localeCompare(y.d)})
     .map(function(m){return {m:m,sa:teamScore(m,'a'),sb:teamScore(m,'b')}});
   var goals=0;
   ms.forEach(function(r){
     goals+=r.sa+r.sb;
+    if(r.m.mvp&&P[r.m.mvp])P[r.m.mvp].mvp++;
     ['a','b'].forEach(function(side){
       var my=side==='a'?r.sa:r.sb,op=side==='a'?r.sb:r.sa,res=my>op?'V':(my<op?'D':'E');
       r.m[side].forEach(function(x){
@@ -339,7 +375,7 @@ function formChips(p){return h('span',{class:'form','aria-label':'Últimos resul
 function rankRow(p,pos,R,dim,st){
   var v=R.m.val(p),open=openId===p.id;
   var stats=[['Partidos',p.pj],['Ganados',p.pg],['Empatados',p.pe],['Perdidos',p.pp],['% victorias',Math.round(p.pct*100)+'%'],
-    ['Goles',p.g],['Asistencias',p.a],['Goles + asist.',p.g+p.a],['Goles por partido',dec(p.gpp)],['Dif. de gol del equipo',sgn(p.dg)],['Mejor racha',p.best]];
+    ['Goles',p.g],['Asistencias',p.a],['Goles + asist.',p.g+p.a],['Goles por partido',dec(p.gpp)],['Dif. de gol del equipo',sgn(p.dg)],['Mejor racha',p.best],['MVP',p.mvp]];
   return h('li',{class:'row'+(dim?' dim':'')},
     h('button',{class:'row-btn','aria-expanded':open?'true':'false',onclick:function(){openId=open?null:p.id;focusKey='r-'+p.id;render();}, 'data-k':'r-'+p.id},
       h('span',{class:'pos'},pos),
@@ -368,25 +404,92 @@ function teamLine(list,names){
     return (names[x[0]]||'?')+(bits.length?' ('+bits.join(', ')+')':'');
   }).join(', ');
 }
+function crownSvg(){
+  var ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg');
+  sv.setAttribute('viewBox','0 0 24 19');sv.setAttribute('class','crown');sv.setAttribute('aria-hidden','true');
+  var p=document.createElementNS(ns,'path');
+  p.setAttribute('d','M2 15 1 4l6 5 5-8 5 8 6-5-1 11z');p.setAttribute('fill','#ffc928');p.setAttribute('stroke','#8a5a00');p.setAttribute('stroke-width','1.2');p.setAttribute('stroke-linejoin','round');
+  var r=document.createElementNS(ns,'rect');
+  r.setAttribute('x','2');r.setAttribute('y','15.5');r.setAttribute('width','20');r.setAttribute('height','2.6');r.setAttribute('rx','1');r.setAttribute('fill','#ffc928');r.setAttribute('stroke','#8a5a00');r.setAttribute('stroke-width','1');
+  sv.appendChild(p);sv.appendChild(r);return sv;
+}
+function playerEl(e,m,st){
+  var p=e.p,s=st[p.id],mvp=m.mvp===p.id;
+  var label=p.n+(s?', valoración '+s.ovr:'')+(e.g?', '+e.g+(e.g===1?' gol':' goles'):'')+(e.a?', '+e.a+(e.a===1?' asistencia':' asistencias'):'')+(mvp?', MVP':'');
+  return h('div',{class:'pp'+(mvp?' mvp':''),title:label,role:'img','aria-label':label},
+    h('div',{class:'pp-ph'},
+      h('div',{class:'pp-img'},p.ph?h('img',{src:p.ph,alt:''}):h('span',null,initials(p.n))),
+      mvp?crownSvg():null,
+      s?h('span',{class:'pp-r'},s.ovr):null,
+      e.g?h('span',{class:'pp-g'},'⚽'+e.g):null,
+      e.a?h('span',{class:'pp-a'},'A'+e.a):null),
+    h('span',{class:'pp-n'},p.k||p.n));
+}
+function lineupEl(m,PL,st){
+  var ORDER=['POR','DEF','MED','DEL',''];
+  function half(side){
+    var g={POR:[],DEF:[],MED:[],DEL:[],'':[]},lines=[];
+    m[side].forEach(function(x){var p=PL[x[0]];if(!p)return;g[g[p.pos]?p.pos:''].push({p:p,g:x[1],a:x[2]})});
+    ORDER.forEach(function(k){
+      var arr=g[k];if(!arr.length)return;
+      var n=Math.ceil(arr.length/4),size=Math.ceil(arr.length/n),i;
+      for(i=0;i<arr.length;i+=size)lines.push(arr.slice(i,i+size));
+    });
+    if(side==='b')lines.reverse();
+    return h('div',{class:'half '+side},
+      h('span',{class:'half-tag'},h('span',{class:'tag '+side},side.toUpperCase()),'Equipo '+side.toUpperCase()),
+      lines.map(function(ln){return h('div',{class:'line'},ln.map(function(e){return playerEl(e,m,st)}))}));
+  }
+  return h('div',{class:'pitchm'},half('a'),half('b'));
+}
+function matchText(m,C){
+  var PL={},r=null,sc=[],as=[];
+  C.list.forEach(function(p){PL[p.id]=p});
+  C.ms.forEach(function(x){if(x.m.id===m.id)r=x});
+  ['a','b'].forEach(function(side){m[side].forEach(function(x){var p=PL[x[0]];if(!p)return;var nm=p.k||p.n;
+    if(x[1]>0)sc.push(nm+(x[1]>1?' ×'+x[1]:''));if(x[2]>0)as.push(nm+(x[2]>1?' ×'+x[2]:''));})});
+  var lines=['⚽ Partido del '+fmtDate(m.d),'Equipo A '+(r?r.sa:0)+' – '+(r?r.sb:0)+' Equipo B'];
+  if(sc.length)lines.push('Goles: '+sc.join(', '));
+  if(as.length)lines.push('Asistencias: '+as.join(', '));
+  if(m.mvp&&PL[m.mvp])lines.push('👑 MVP: '+(PL[m.mvp].k||PL[m.mvp].n));
+  var top3=C.list.filter(function(p){return p.pj>0}).sort(METRICS.puntos.cmp).slice(0,3);
+  if(top3.length)lines.push('🏆 Ranking: '+top3.map(function(p,i){return (i+1)+'. '+(p.k||p.n)+' '+p.pts+' pts'}).join(' · '));
+  if(SHARE_URL)lines.push('Tabla completa: '+SHARE_URL);
+  return lines.join('\n');
+}
+function waUrl(m,C){return 'https://wa.me/?text='+encodeURIComponent(matchText(m,C))}
+function copyText(t){
+  var ok=function(){toast('Texto copiado')},no=function(){toast('No se pudo copiar. Usa el botón de WhatsApp.')};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no()}catch(e){no()}
+}
+function shareBanner(m,C){
+  return h('div',{class:'banner'},h('span',null,'Partido guardado. ¿Avisamos al grupo?'),
+    h('span',{class:'acts'},
+      h('a',{class:'mini',href:waUrl(m,C),target:'_blank',rel:'noopener'},'Compartir en WhatsApp'),
+      h('button',{class:'mini',onclick:function(){copyText(matchText(m,C))}},'Copiar texto'),
+      h('button',{class:'mini',onclick:function(){shareId=null;render()}},'Cerrar')));
+}
 function matchesView(C){
-  var names={};S.players.forEach(function(p){names[p.id]=p.n});
+  var PL={},st=cardStats(C);
+  C.list.forEach(function(p){PL[p.id]=p});
   var list=C.ms.slice().reverse();
   return h('ul',{class:'matches'},list.map(function(r){
-    var m=r.m,wa=r.sa>r.sb,wb=r.sb>r.sa,ed=canEdit();
+    var m=r.m,wa=r.sa>r.sb,wb=r.sb>r.sa,ed=canEdit(),mv=m.mvp&&PL[m.mvp];
     return h('li',{class:'match'},
       h('div',{class:'m-date'},h('span',null,fmtDate(m.d)),h('span',null,(m.a.length+m.b.length)+' jugadores')),
       h('div',{class:'score'},
         h('span',{class:'t'},h('span',{class:'tag a'},'A'),h('span',{class:wa?'won':''},'Equipo A')),
         h('span',{class:'res'},r.sa+' – '+r.sb),
         h('span',{class:'t'},h('span',{class:wb?'won':''},'Equipo B'),h('span',{class:'tag b'},'B'))),
-      h('div',{class:'m-teams'},
-        h('p',null,h('strong',null,'A: '),teamLine(m.a,names)+((m.oa)?' · autogol rival '+m.oa:'')),
-        h('p',null,h('strong',null,'B: '),teamLine(m.b,names)+((m.ob)?' · autogol rival '+m.ob:''))),
-      ed&&h('div',{class:'m-act'},
-        h('button',{class:'mini','data-k':'e-'+m.id,onclick:function(){openForm(m)}},'Editar'),
-        confirmDel===m.id
-          ?[h('button',{class:'mini danger','data-k':'d-'+m.id,onclick:function(){removeMatch(m.id)}},'Confirmar borrado'),h('button',{class:'mini',onclick:function(){confirmDel=null;render()}},'Cancelar')]
-          :h('button',{class:'mini danger','data-k':'d-'+m.id,onclick:function(){confirmDel=m.id;focusKey='d-'+m.id;render()}},'Borrar')));
+      mv?h('p',{class:'mvp-line'},crownSvg(),'MVP: '+mv.n):null,
+      lineupEl(m,PL,st),
+      (m.oa||m.ob)?h('p',{class:'note'},'Autogoles del rival: '+(m.oa?'a favor de A '+m.oa:'')+(m.oa&&m.ob?' · ':'')+(m.ob?'a favor de B '+m.ob:'')):null,
+      h('div',{class:'m-act'},
+        h('a',{class:'mini',href:waUrl(m,C),target:'_blank',rel:'noopener'},'Compartir en WhatsApp'),
+        ed?[h('button',{class:'mini','data-k':'e-'+m.id,onclick:function(){openForm(m)}},'Editar'),
+          confirmDel===m.id
+            ?[h('button',{class:'mini danger','data-k':'d-'+m.id,onclick:function(){removeMatch(m.id)}},'Confirmar borrado'),h('button',{class:'mini',onclick:function(){confirmDel=null;render()}},'Cancelar')]
+            :h('button',{class:'mini danger','data-k':'d-'+m.id,onclick:function(){confirmDel=m.id;focusKey='d-'+m.id;render()}},'Borrar')]:null));
   }));
 }
 function top(arr,fn,min){
@@ -405,6 +508,7 @@ function recordsView(C){
   pc('Mejor promedio de gol',top(played.filter(function(p){return p.pj>=MIN_PJ}),function(p){return Math.round(p.gpp*100)},1),function(v){return dec(v/100)+' g/pj'});
   pc('Más victorias seguidas',top(played,function(p){return p.best},2),function(v){return v+' seguidas'});
   pc('Más partidos jugados',top(played,function(p){return p.pj},1),function(v){return v+' partidos'});
+  pc('Más veces MVP',top(played,function(p){return p.mvp},1),function(v){return v+' MVP'});
   var big=null,rout=null;
   C.ms.forEach(function(r){var t=r.sa+r.sb,d=Math.abs(r.sa-r.sb);
     if(!big||t>big.t)big={t:t,r:r};if(d>0&&(!rout||d>rout.d))rout={d:d,r:r};});
@@ -451,10 +555,10 @@ function cardsView(C){
 
 /* ---------- registro de partido ---------- */
 function canEdit(){return canWrite||demo}
-function openForm(m){
+function openForm(m){shareId=null;
   var sel={};
   if(m){['a','b'].forEach(function(t){m[t].forEach(function(x){sel[x[0]]={t:t,g:x[1],a:x[2]}})});}
-  form={id:m?m.id:null,d:m?m.d:dstr(new Date()),sel:sel,oa:m?(m.oa||0):0,ob:m?(m.ob||0):0,extra:[],name:'',nick:'',err:''};
+  form={id:m?m.id:null,d:m?m.d:dstr(new Date()),sel:sel,oa:m?(m.oa||0):0,ob:m?(m.ob||0):0,mvp:m?(m.mvp||''):'',extra:[],name:'',nick:'',err:''};
   view='partidos';if(location.hash!=='#partidos')history.replaceState(null,'','#partidos');
   render();
   var p=$('#panel');if(p&&p.scrollIntoView)p.scrollIntoView({block:'start'});
@@ -492,6 +596,9 @@ function formPanel(){
           stepper('Goles',s.g,function(v){s.g=v},'g-'+p.id),
           stepper('Asistencias',s.a,function(v){s.a=v},'a-'+p.id)));
     })):h('p',{class:'note'},'Aún no hay jugadores. Agrega el primero abajo.'),
+    h('label',{class:'field',for:'f-mvp'},'MVP del partido (opcional)',
+      h('select',{id:'f-mvp',onchange:function(e){form.mvp=e.target.value}},
+        [h('option',{value:''},'Sin MVP')].concat(roster.filter(function(p){return form.sel[p.id]}).map(function(p){return h('option',{value:p.id,selected:form.mvp===p.id},p.n)})))),
     h('form',{class:'addp',onsubmit:function(e){e.preventDefault();addPlayer()}},
       h('input',{id:'f-new',type:'text',placeholder:'Nuevo jugador','aria-label':'Nombre del nuevo jugador',maxlength:'30',autocomplete:'off',value:form.name,oninput:function(e){form.name=e.target.value}}),
       h('input',{id:'f-nick',type:'text',placeholder:'Apodo (opcional)','aria-label':'Apodo del nuevo jugador, opcional',maxlength:'14',autocomplete:'off',value:form.nick,oninput:function(e){form.nick=e.target.value}}),
@@ -547,10 +654,11 @@ function saveForm(){
   else if(tb.a>tb.g)err='Las asistencias del Equipo B ('+tb.a+') no pueden superar sus goles de jugada ('+tb.g+').';
   if(err){form.err=err;focusKey=null;render();return}
   var match={id:form.id||'m'+uid(),d:form.d,a:A,b:B,oa:form.oa,ob:form.ob},id=form.id;
+  if(form.mvp&&form.sel[form.mvp])match.mvp=form.mvp;
   var next={name:S.name,players:S.players.concat(form.extra),
     matches:id?S.matches.map(function(x){return x.id===id?match:x}):S.matches.concat([match])};
   busy=true;form.err='';render();
-  persist(next).then(function(){busy=false;form=null;toast('Partido guardado');render()},
+  persist(next).then(function(){busy=false;form=null;shareId=match.id;toast('Partido guardado');render()},
     function(e){busy=false;form.err=errMsg(e);render()});
 }
 function removeMatch(id){
@@ -640,6 +748,7 @@ function demoData(){
     ids=ids.slice(0,n);
     matches.push({id:'dm'+k,d:dstr(new Date(Date.now()-(14-k)*7*86400000)),a:side(ids.slice(0,n/2),Math.floor(rnd()*6)),b:side(ids.slice(n/2),Math.floor(rnd()*6)),oa:rnd()<.1?1:0,ob:0});
   }
+  matches.forEach(function(m){var best=null,bg=0;m.a.concat(m.b).forEach(function(x){if(x[1]>bg){bg=x[1];best=x[0]}});if(best)m.mvp=best;});
   return {name:'Tabla de la Cancha',players:players,matches:matches};
 }
 
@@ -660,6 +769,7 @@ function render(){
   var C=compute(S),kids=[],app=$('#app'),hasData=S.matches.length||S.players.length;
   if(demo)kids.push(h('div',{class:'banner'},h('span',null,'Estás viendo datos de ejemplo. Nada de esto se guarda.'),
     h('button',{class:'mini',onclick:function(){demo=false;S=realS||S;form=null;pform=null;render()}},'Salir del ejemplo')));
+  if(shareId){var sm=S.matches.filter(function(x){return x.id===shareId})[0];if(sm)kids.push(shareBanner(sm,C))}
   if(tokenPanel)kids.push(tokenPanelEl());
   if(form)kids.push(formPanel());
   if(pform)kids.push(playersPanel());
