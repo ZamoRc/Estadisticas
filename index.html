@@ -261,7 +261,7 @@ var dstr=function(t){return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.ge
 var fmtDate=function(d){try{return new Date(d+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')}catch(e){return d}};
 var dec=function(v){return v.toFixed(2).replace('.',',')};
 var sgn=function(v){return v>0?'+'+v:String(v)};
-function okPhoto(x){return (typeof x==='string'&&x.indexOf('data:image/jpeg;base64,')===0&&x.length<260000)?x:''}
+function okPhoto(x){return (typeof x==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(x)&&x.length<450000)?x:''}
 function initials(n){var w=String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2);return w.map(function(x){return x.charAt(0)}).join('').toUpperCase()||'?'}
 var POS=[['','Sin posición'],['POR','Arquero'],['DEF','Defensa'],['MED','Mediocampista'],['DEL','Delantero']];
 function readPhoto(file){
@@ -271,10 +271,14 @@ function readPhoto(file){
     img.onload=function(){
       var W=300,H=400,c=document.createElement('canvas');c.width=W;c.height=H;
       var x=c.getContext('2d'),r=Math.max(W/img.width,H/img.height),w=img.width*r,hh=img.height*r;
-      x.fillStyle='#1a2a22';x.fillRect(0,0,W,H);
       x.drawImage(img,(W-w)/2,(H-hh)*0.2,w,hh);
+      var d=x.getImageData(0,0,W,H).data,tr=false,i;
+      for(i=3;i<d.length;i+=4){if(d[i]<250){tr=true;break}}
       URL.revokeObjectURL(url);
-      try{res(c.toDataURL('image/jpeg',0.8))}catch(e){rej(e)}
+      try{
+        if(tr){var o=c.toDataURL('image/webp',0.85);res(o.indexOf('data:image/webp')===0?o:c.toDataURL('image/png'))}
+        else{x.globalCompositeOperation='destination-over';x.fillStyle='#1a2a22';x.fillRect(0,0,W,H);res(c.toDataURL('image/jpeg',0.8))}
+      }catch(e){rej(e)}
     };
     img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('lectura'))};
     img.src=url;
