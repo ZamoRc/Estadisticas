@@ -256,6 +256,21 @@ footer{padding-block:12px 28px;font-size:13px;color:var(--muted);display:flex;ga
 .step .boot{color:var(--muted);margin-right:-2px}
 .pp-a{display:flex;align-items:center;gap:2px;height:17px}
 .pp-a .boot{width:12px;height:12px}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two .field input{width:100%;min-width:0}
+.tg.sel.c{background:var(--bar);color:var(--on-bar);border-color:var(--bar)}
+.sec-t{font-family:var(--font-d);font-weight:800;text-transform:uppercase;font-size:28px;line-height:1;margin:0 0 10px}
+.upc{display:flex;flex-direction:column}
+.up-g{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.up-ps{display:flex;flex-wrap:wrap;gap:6px}
+.up-p{display:inline-flex;align-items:center;gap:6px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 2px;font-size:13px;font-weight:600}
+.up-p i{width:24px;height:24px;border-radius:50%;overflow:hidden;background:var(--track);display:grid;place-items:center;font-style:normal;font-family:var(--font-d);font-weight:800;font-size:12px;color:var(--muted);flex:none}
+.up-p img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.pend{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;text-transform:none}
+a.place{color:inherit;font-weight:600;margin-left:4px}
+.next{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink);text-decoration:none;font-size:14px}
+.next b{font-family:var(--font-d);text-transform:uppercase;letter-spacing:.08em;font-size:16px}
 .tabs{max-width:100%;overflow-x:auto}
 @media (max-width:520px){
   .tabs a{font-size:16px;padding:6px 9px}
@@ -287,7 +302,7 @@ footer{padding-block:12px 28px;font-size:13px;color:var(--muted);display:flex;ga
 <script>
 (function(){
 'use strict';
-var MIN_PJ=3,SHARE_URL='https://zamorc.github.io/Estadisticas/';
+var MIN_PJ=3,SHARE_URL='https://zamorc.github.io/estadisticas/';
 var $=function(s){return document.querySelector(s)};
 function h(tag,props){
   var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
@@ -329,11 +344,11 @@ function readPhoto(file){
 }
 
 /* ---------- estado ---------- */
-var S={name:'Tabla de la Cancha',players:[],matches:[]};
+var S={name:'Tabla de la Cancha',players:[],matches:[],up:[]};
 var realS=null,demo=false,loaded=false,canWrite=false,editorManual=false;
 var view=(['ranking','cartas','partidos','records'].indexOf(location.hash.slice(1))>=0)?location.hash.slice(1):'ranking';
 var tokenPanel=false,tokenMsg='';
-var metric='puntos',openId=null,form=null,confirmDel=null,busy=false,focusKey=null,toastT=null,shareId=null,season=null;
+var metric='puntos',openId=null,form=null,confirmDel=null,busy=false,focusKey=null,toastT=null,shareId=null,season=null,sform=null,shareUpId=null;
 
 var METRICS={
   puntos:{label:'Puntos',unit:'pts',q:false,val:function(p){return p.pts},fmt:function(v){return String(v)},cmp:function(x,y){return y.pts-x.pts||y.pct-x.pct||y.g-x.g||x.n.localeCompare(y.n)}},
@@ -490,6 +505,7 @@ function matchText(m){
   ['a','b'].forEach(function(side){m[side].forEach(function(x){var p=PL[x[0]];if(!p)return;var nm=p.k||p.n;
     if(x[1]>0)sc.push(nm+(x[1]>1?' ×'+x[1]:''));if(x[2]>0)as.push(nm+(x[2]>1?' ×'+x[2]:''));})});
   var lines=['⚽ Partido del '+fmtDate(m.d),'Equipo A '+(r?r.sa:0)+' – '+(r?r.sb:0)+' Equipo B'];
+  if(m.pl)lines.splice(1,0,'📍 '+m.pl);
   if(sc.length)lines.push('Goles: '+sc.join(', '));
   if(as.length)lines.push('👟 Asistencias: '+as.join(', '));
   if(m.mvp&&PL[m.mvp])lines.push('👑 MVP: '+(PL[m.mvp].k||PL[m.mvp].n));
@@ -517,7 +533,7 @@ function matchesView(C){
   return h('ul',{class:'matches'},list.map(function(r){
     var m=r.m,wa=r.sa>r.sb,wb=r.sb>r.sa,ed=canEdit(),mv=m.mvp&&PL[m.mvp];
     return h('li',{class:'match'},
-      h('div',{class:'m-date'},h('span',null,fmtDate(m.d)),h('span',null,(m.a.length+m.b.length)+' jugadores')),
+      h('div',{class:'m-date'},h('span',null,fmtDate(m.d)+(m.pl?' · '+m.pl:'')),h('span',null,(m.a.length+m.b.length)+' jugadores')),
       h('div',{class:'score'},
         h('span',{class:'t'},h('span',{class:'tag a'},'A'),h('span',{class:wa?'won':''},'Equipo A')),
         h('span',{class:'res'},r.sa+' – '+r.sb),
@@ -597,10 +613,11 @@ function cardsView(C){
 
 /* ---------- registro de partido ---------- */
 function canEdit(){return canWrite||demo}
-function openForm(m){shareId=null;
+function openForm(m,up){shareId=null;shareUpId=null;sform=null;
   var sel={};
   if(m){['a','b'].forEach(function(t){m[t].forEach(function(x){sel[x[0]]={t:t,g:x[1],a:x[2]}})});}
-  form={id:m?m.id:null,d:m?m.d:dstr(new Date()),sel:sel,oa:m?(m.oa||0):0,ob:m?(m.ob||0):0,mvp:m?(m.mvp||''):'',extra:[],name:'',nick:'',err:''};
+  if(up){['a','b'].forEach(function(t){(up[t]||[]).forEach(function(id){sel[id]={t:t,g:0,a:0}})});}
+  form={id:m?m.id:null,d:m?m.d:(up?up.d:dstr(new Date())),pl:m?(m.pl||''):(up?(up.pl||''):''),fromUp:up?up.id:null,sel:sel,oa:m?(m.oa||0):0,ob:m?(m.ob||0):0,mvp:m?(m.mvp||''):'',extra:[],name:'',nick:'',err:''};
   view='partidos';if(location.hash!=='#partidos')history.replaceState(null,'','#partidos');
   render();
   var p=$('#panel');if(p&&p.scrollIntoView)p.scrollIntoView({block:'start'});
@@ -619,7 +636,8 @@ function formPanel(){
   var roster=S.players.concat(form.extra).sort(function(x,y){return x.n.localeCompare(y.n)});
   var A=formTotals('a'),B=formTotals('b');
   return h('section',{class:'panel',id:'panel','aria-label':'Registrar partido'},
-    h('h2',null,form.id?'Editar partido':'Registrar partido'),
+    h('h2',null,form.id?'Editar partido':(form.fromUp?'Registrar resultado':'Registrar partido')),
+    form.fromUp?h('p',{class:'note'},'Se cargaron los jugadores de la programación. Los convocados sin equipo quedan sin marcar: asígnalos a A o B, y anota goles, asistencias y MVP.'):null,
     h('label',{class:'field',for:'f-date'},'Fecha',h('input',{id:'f-date',type:'date',value:form.d,oninput:function(e){form.d=e.target.value}})),
     h('div',{class:'live'},
       h('span',{class:'t'},h('span',{class:'tag a'},'A'),'Equipo A'),
@@ -697,23 +715,149 @@ function saveForm(){
   if(err){form.err=err;focusKey=null;render();return}
   var match={id:form.id||'m'+uid(),d:form.d,a:A,b:B,oa:form.oa,ob:form.ob},id=form.id;
   if(form.mvp&&form.sel[form.mvp])match.mvp=form.mvp;
-  var next={name:S.name,players:S.players.concat(form.extra),
-    matches:id?S.matches.map(function(x){return x.id===id?match:x}):S.matches.concat([match])};
+  if(form.pl)match.pl=form.pl;
+  var next=mk({players:S.players.concat(form.extra),
+    matches:id?S.matches.map(function(x){return x.id===id?match:x}):S.matches.concat([match]),
+    up:form.fromUp?(S.up||[]).filter(function(x){return x.id!==form.fromUp}):(S.up||[])});
   busy=true;form.err='';render();
   persist(next).then(function(){busy=false;form=null;shareId=match.id;if(season&&season!=='all')season=yearOf(match.d);toast('Partido guardado');render()},
     function(e){busy=false;form.err=errMsg(e);render()});
 }
 function removeMatch(id){
-  var next={name:S.name,players:S.players,matches:S.matches.filter(function(m){return m.id!==id})};
+  var next=mk({matches:S.matches.filter(function(m){return m.id!==id})});
   persist(next).then(function(){confirmDel=null;toast('Partido borrado');render()},function(e){confirmDel=null;toast(errMsg(e));render()});
 }
 function toast(msg){
   var t=$('#toast');t.replaceChildren(h('span',null,msg));clearTimeout(toastT);toastT=setTimeout(function(){t.replaceChildren()},3500);
 }
 
+/* ---------- partidos programados ---------- */
+var PLACES=[
+  {n:'Santa Elena stadium',u:'https://maps.app.goo.gl/VjommNg19F87jDv26'},
+  {n:'El Hoyo Arena',u:'https://maps.app.goo.gl/2RKcm4FfqbDcAwE57'}
+];
+function mk(o){return Object.assign({name:S.name,players:S.players,matches:S.matches,up:S.up||[]},o)}
+function okMapUrl(u){return typeof u==='string'&&/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|www\.google\.com\/maps)\//.test(u)}
+function placeUrl(x){
+  if(okMapUrl(x.pu))return x.pu;
+  return x.pl?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.pl):'';
+}
+function sortedUp(){return (S.up||[]).slice().sort(function(x,y){return (x.d+(x.t||'')).localeCompare(y.d+(y.t||''))})}
+function openSched(u){
+  var sel={},pk='0',po='';
+  if(u){
+    ['a','b','c'].forEach(function(t){(u[t]||[]).forEach(function(id){sel[id]=t})});
+    var i=PLACES.map(function(x){return x.n}).indexOf(u.pl);
+    if(i>=0)pk=String(i);else if(u.pl){pk='o';po=u.pl}
+  }
+  sform={id:u?u.id:null,d:u?u.d:dstr(new Date()),t:u?(u.t||''):'20:00',pk:pk,po:po,sel:sel,err:'',busy:false};
+  form=null;pform=null;shareId=null;shareUpId=null;view='partidos';
+  if(location.hash!=='#partidos')history.replaceState(null,'','#partidos');
+  render();var el=$('#spanel');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'});
+}
+function schedPanel(){
+  var roster=S.players.slice().sort(function(x,y){return x.n.localeCompare(y.n)});
+  var cnt={a:0,b:0,c:0};
+  Object.keys(sform.sel).forEach(function(k){cnt[sform.sel[k]]++});
+  return h('section',{class:'panel',id:'spanel','aria-label':'Programar partido'},
+    h('h2',null,sform.id?'Editar programación':'Programar partido'),
+    h('div',{class:'two'},
+      h('label',{class:'field',for:'f-sd'},'Fecha',h('input',{id:'f-sd',type:'date',value:sform.d,oninput:function(e){sform.d=e.target.value}})),
+      h('label',{class:'field',for:'f-st'},'Hora',h('input',{id:'f-st',type:'time',value:sform.t,oninput:function(e){sform.t=e.target.value}}))),
+    h('label',{class:'field',for:'f-sp'},'Lugar',
+      h('select',{id:'f-sp',onchange:function(e){sform.pk=e.target.value;focusKey='f-sp';render()}},
+        PLACES.map(function(x,i){return h('option',{value:String(i),selected:sform.pk===String(i)},x.n)}).concat([h('option',{value:'o',selected:sform.pk==='o'},'Otro lugar…')]))),
+    sform.pk==='o'?h('label',{class:'field',for:'f-spo'},'Nombre del lugar',h('input',{id:'f-spo',type:'text',maxlength:'60',value:sform.po,placeholder:'Nombre o dirección',autocomplete:'off',oninput:function(e){sform.po=e.target.value}})):null,
+    h('p',{class:'note'},'Marca ✓ para convocar, o A / B si ya quieres dejar el equipo. Convocados: '+(cnt.a+cnt.b+cnt.c)+((cnt.a||cnt.b)?' (A: '+cnt.a+', B: '+cnt.b+')':'')+'.'),
+    roster.length?h('ul',{class:'roster'},roster.map(function(p){
+      var cur=sform.sel[p.id];
+      function tg(t,label,aria){return h('button',{type:'button',class:'tg '+t+(cur===t?' sel':''),'aria-pressed':cur===t?'true':'false','aria-label':p.n+': '+aria,'data-k':'sg-'+p.id+'-'+t,
+        onclick:function(){if(cur===t)delete sform.sel[p.id];else sform.sel[p.id]=t;focusKey='sg-'+p.id+'-'+t;render();}},label)}
+      return h('li',{class:'pl'+(cur?' on':'')},h('span',{class:'pl-n'},p.n),h('span',{class:'tgs'},tg('c','✓','convocado sin equipo'),tg('a','A','equipo A'),tg('b','B','equipo B')));
+    })):h('p',{class:'note'},'Primero registra a los jugadores en "Jugadores".'),
+    sform.err?h('p',{class:'err',role:'alert'},sform.err):null,
+    h('div',{class:'acts'},
+      h('button',{type:'button',class:'btn',disabled:sform.busy,onclick:saveSched},sform.busy?'Guardando…':'Guardar programación'),
+      h('button',{type:'button',class:'btn ghost',disabled:sform.busy,onclick:function(){sform=null;render()}},'Cancelar')));
+}
+function saveSched(){
+  var pl,pu='',err='',n=Object.keys(sform.sel).length;
+  if(sform.pk==='o'){pl=sform.po.trim().replace(/\s+/g,' ')}else{var pc=PLACES[+sform.pk];pl=pc.n;pu=pc.u}
+  if(!sform.d)err='Elige la fecha del partido.';
+  else if(!pl)err='Escribe el nombre del lugar.';
+  else if(!n)err='Convoca al menos a un jugador.';
+  if(err){sform.err=err;render();return}
+  var item={id:sform.id||'u'+uid(),d:sform.d,t:sform.t||'',pl:pl,pu:pu,a:[],b:[],c:[]};
+  Object.keys(sform.sel).forEach(function(id){item[sform.sel[id]].push(id)});
+  var cur=S.up||[],up=sform.id?cur.map(function(x){return x.id===sform.id?item:x}):cur.concat([item]);
+  sform.busy=true;sform.err='';render();
+  persist(mk({up:up})).then(function(){sform=null;shareUpId=item.id;toast('Partido programado');render()},
+    function(e){sform.busy=false;sform.err=errMsg(e);render()});
+}
+function removeUp(id){
+  persist(mk({up:(S.up||[]).filter(function(x){return x.id!==id})})).then(function(){confirmDel=null;toast('Programación borrada');render()},
+    function(e){confirmDel=null;toast(errMsg(e));render()});
+}
+function upText(u){
+  var PL={};S.players.forEach(function(p){PL[p.id]=p});
+  function names(ids){return (ids||[]).filter(function(id){return PL[id]}).map(function(id){return PL[id].k||PL[id].n}).join(', ')}
+  var lines=['⚽ Próximo partido: '+fmtDate(u.d)+(u.t?', '+u.t:'')];
+  if(u.pl)lines.push('📍 '+u.pl);
+  var url=placeUrl(u);if(url)lines.push('Mapa: '+url);
+  var a=names(u.a),b=names(u.b),c=names(u.c);
+  if(a)lines.push('Equipo A: '+a);
+  if(b)lines.push('Equipo B: '+b);
+  if(c)lines.push(((a||b)?'Convocados sin equipo: ':'Convocados: ')+c);
+  if(SHARE_URL)lines.push('Tabla completa: '+SHARE_URL);
+  return lines.join('\n');
+}
+function waUrlUp(u){return 'https://wa.me/?text='+encodeURIComponent(upText(u))}
+function shareUpBanner(u){
+  return h('div',{class:'banner'},h('span',null,'Partido programado. ¿Avisamos al grupo?'),
+    h('span',{class:'acts'},
+      h('a',{class:'mini',href:waUrlUp(u),target:'_blank',rel:'noopener'},'Compartir en WhatsApp'),
+      h('button',{class:'mini',onclick:function(){copyText(upText(u))}},'Copiar texto'),
+      h('button',{class:'mini',onclick:function(){shareUpId=null;render()}},'Cerrar')));
+}
+function upPill(p){
+  var ph=okPhoto(p.ph);
+  return h('span',{class:'up-p'},h('i',null,ph?h('img',{src:ph,alt:''}):initials(p.n)),p.k||p.n);
+}
+function upcomingView(){
+  var PL={},today=dstr(new Date()),ed=canEdit();
+  S.players.forEach(function(p){PL[p.id]=p});
+  return h('section',{class:'upc','aria-label':'Próximos partidos'},
+    h('h2',{class:'sec-t'},'Próximos partidos'),
+    h('ul',{class:'matches'},sortedUp().map(function(u){
+      var url=placeUrl(u),late=u.d<today;
+      function grp(key,label,tag){
+        var ids=(u[key]||[]).filter(function(id){return PL[id]});
+        if(!ids.length)return null;
+        return h('div',null,h('p',{class:'up-g'},tag?h('span',{class:'tag '+tag},tag.toUpperCase()):null,label+' ('+ids.length+')'),
+          h('div',{class:'up-ps'},ids.map(function(id){return upPill(PL[id])})));
+      }
+      return h('li',{class:'match'},
+        h('div',{class:'m-date'},h('span',null,fmtDate(u.d)+(u.t?' · '+u.t:'')),late?h('span',{class:'pend'},'Pendiente de resultado'):null),
+        u.pl?h('p',{class:'mvp-line'},'📍',url?h('a',{class:'place',href:url,target:'_blank',rel:'noopener'},u.pl):u.pl):null,
+        grp('a','Equipo A','a'),grp('b','Equipo B','b'),grp('c',(u.a&&u.a.length)||(u.b&&u.b.length)?'Convocados sin equipo':'Convocados',''),
+        h('div',{class:'m-act'},
+          h('a',{class:'mini',href:waUrlUp(u),target:'_blank',rel:'noopener'},'Compartir convocatoria en WhatsApp'),
+          ed?[h('button',{class:'mini','data-k':'ur-'+u.id,onclick:function(){openForm(null,u)}},'Registrar resultado'),
+            h('button',{class:'mini','data-k':'ue-'+u.id,onclick:function(){openSched(u)}},'Editar'),
+            confirmDel==='u:'+u.id
+              ?[h('button',{class:'mini danger',onclick:function(){removeUp(u.id)}},'Confirmar borrado'),h('button',{class:'mini',onclick:function(){confirmDel=null;render()}},'Cancelar')]
+              :h('button',{class:'mini danger','data-k':'ud-'+u.id,onclick:function(){confirmDel='u:'+u.id;focusKey='ud-'+u.id;render()}},'Borrar')]:null));
+    })));
+}
+function nextStrip(){
+  var n=sortedUp()[0];
+  return h('a',{class:'next',href:'#partidos',onclick:function(e){e.preventDefault();location.hash='partidos'}},
+    h('b',null,'Próximo partido'),h('span',null,fmtDate(n.d)+(n.t?' · '+n.t:'')+(n.pl?' · '+n.pl:'')));
+}
+
 /* ---------- registro de jugadores ---------- */
 var pform=null;
-function openPlayers(){
+function openPlayers(){sform=null;shareUpId=null;
   pform={list:S.players.map(function(p){return {id:p.id,n:p.n,k:p.k||'',pos:p.pos||'',ph:okPhoto(p.ph)}}),err:'',busy:false};
   form=null;view='cartas';if(location.hash!=='#cartas')history.replaceState(null,'','#cartas');
   render();var el=$('#ppanel');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'});
@@ -754,8 +898,8 @@ function savePlayers(){
     seen[p.n.toLowerCase()]=1;
   });
   if(err){pform.err=err;render();return}
-  var next={name:S.name,matches:S.matches,players:pform.list.map(function(p){
-    var o={id:p.id,n:p.n},k=(p.k||'').trim().replace(/\s+/g,' ');if(k)o.k=k;if(p.pos)o.pos=p.pos;if(p.ph)o.ph=p.ph;return o;})};
+  var next=mk({players:pform.list.map(function(p){
+    var o={id:p.id,n:p.n},k=(p.k||'').trim().replace(/\s+/g,' ');if(k)o.k=k;if(p.pos)o.pos=p.pos;if(p.ph)o.ph=p.ph;return o;})});
   pform.busy=true;pform.err='';render();
   persist(next).then(function(){pform=null;toast('Jugadores guardados');render()},
     function(e){pform.busy=false;pform.err=errMsg(e);render()});
@@ -791,7 +935,9 @@ function demoData(){
     matches.push({id:'dm'+k,d:dstr(new Date(Date.now()-(14-k)*7*86400000)),a:side(ids.slice(0,n/2),Math.floor(rnd()*6)),b:side(ids.slice(n/2),Math.floor(rnd()*6)),oa:rnd()<.1?1:0,ob:0});
   }
   matches.forEach(function(m,i){if(i<5)m.d='2025-'+pad(6+i)+'-14';var best=null,bg=0;m.a.concat(m.b).forEach(function(x){if(x[1]>bg){bg=x[1];best=x[0]}});if(best)m.mvp=best;});
-  return {name:'Tabla de la Cancha',players:players,matches:matches};
+  var dd=new Date(Date.now()+3*86400000);
+  var up=[{id:'du1',d:dstr(dd),t:'20:00',pl:PLACES[0].n,pu:PLACES[0].u,a:['d0','d1','d2','d3','d4'],b:['d5','d6','d7','d8','d9'],c:[]}];
+  return {name:'Tabla de la Cancha',players:players,matches:matches,up:up};
 }
 
 /* ---------- render ---------- */
@@ -812,6 +958,8 @@ function render(){
   if(demo)kids.push(h('div',{class:'banner'},h('span',null,'Estás viendo datos de ejemplo. Nada de esto se guarda.'),
     h('button',{class:'mini',onclick:function(){demo=false;S=realS||S;form=null;pform=null;render()}},'Salir del ejemplo')));
   if(shareId){var sm=S.matches.filter(function(x){return x.id===shareId})[0];if(sm)kids.push(shareBanner(sm,C))}
+  if(shareUpId){var su=(S.up||[]).filter(function(x){return x.id===shareUpId})[0];if(su)kids.push(shareUpBanner(su))}
+  if(sform)kids.push(schedPanel());
   if(tokenPanel)kids.push(tokenPanelEl());
   if(form)kids.push(formPanel());
   if(pform)kids.push(playersPanel());
@@ -824,16 +972,19 @@ function render(){
       h('button',{class:'btn ghost',onclick:function(){realS=S;S=demoData();demo=true;render()}},'Ver con datos de ejemplo')));
   }else{
     if(S.matches.length)kids.push(seasonBar());
+    if(view!=='partidos'&&(S.up||[]).length)kids.push(nextStrip());
     kids.push(h('div',{class:'bar-row'},
       h('nav',{class:'tabs','aria-label':'Secciones'},[['ranking','Ranking'],['cartas','Cartas'],['partidos','Partidos'],['records','Récords']].map(function(t){
         return h('a',{href:'#'+t[0],'aria-current':view===t[0]?'page':null,onclick:function(e){e.preventDefault();location.hash=t[0]}},t[1])})),
-      canEdit()&&!form&&!pform&&h('div',{class:'acts'},
+      canEdit()&&!form&&!pform&&!sform&&h('div',{class:'acts'},
         h('button',{class:'btn ghost','data-k':'players',onclick:function(){openPlayers()}},'Jugadores'),
+        h('button',{class:'btn ghost','data-k':'sched',onclick:function(){openSched(null)}},'Programar'),
         h('button',{class:'btn','data-k':'new',onclick:function(){openForm(null)}},'Registrar partido'))));
     var body;
     if(view==='cartas')body=cardsView(C);
     else if(!C.ms.length)body=h('div',{class:'empty'},h('h2',null,'Aún no hay partidos'),h('p',null,'Cuando se registre el primer partido aparecen aquí el ranking, los goleadores y los récords del grupo.'));
     else body=view==='partidos'?matchesView(C):(view==='records'?recordsView(C):rankView(C));
+    if(view==='partidos'&&(S.up||[]).length)kids.push(upcomingView());
     kids=kids.concat(body);
   }
   kids.push(h('footer',null,h('span',null,'Los datos se actualizan cuando se guarda un partido.'),
@@ -851,7 +1002,7 @@ window.addEventListener('hashchange',function(){
 /* ---------- arranque ---------- */
 render();
 fetch('data/stats.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){
-  if(j&&Array.isArray(j.players)&&Array.isArray(j.matches))S={name:j.name||S.name,players:j.players,matches:j.matches};
+  if(j&&Array.isArray(j.players)&&Array.isArray(j.matches))S={name:j.name||S.name,players:j.players,matches:j.matches,up:Array.isArray(j.up)?j.up:[]};
   canWrite=!!getToken();
   loaded=true;render();
 });
