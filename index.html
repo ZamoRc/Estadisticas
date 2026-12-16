@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d4632">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Partidos">
 <title>Partidos ⚽⚽</title>
 <meta name="description" content="Ranking de partidos del grupo: goles, partidos jugados, porcentaje de victorias, asistencias, cartas de jugador y récords.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
@@ -302,7 +309,7 @@ a.place{color:inherit;font-weight:600;margin-left:4px}
 <script>
 (function(){
 'use strict';
-var MIN_PJ=3,SHARE_URL='https://zamorc.github.io/Estadisticas/';
+var MIN_PJ=3,SHARE_URL='https://zamorc.github.io/estadisticas/';
 var $=function(s){return document.querySelector(s)};
 function h(tag,props){
   var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
@@ -1007,6 +1014,9 @@ fetch('data/stats.json?t='+Date.now(),{cache:'no-store'}).then(function(r){retur
   loaded=true;render();
 });
 })();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>
 </body>
 </html>
