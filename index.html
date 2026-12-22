@@ -278,6 +278,9 @@ footer{padding-block:12px 28px;font-size:13px;color:var(--muted);display:flex;ga
 a.place{color:inherit;font-weight:600;margin-left:4px}
 .next{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink);text-decoration:none;font-size:14px}
 .next b{font-family:var(--font-d);text-transform:uppercase;letter-spacing:.08em;font-size:16px}
+
+.bal{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pl-rt{margin-left:8px;font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .tabs{max-width:100%;overflow-x:auto}
 @media (max-width:520px){
   .tabs a{font-size:16px;padding:6px 9px}
@@ -309,7 +312,7 @@ a.place{color:inherit;font-weight:600;margin-left:4px}
 <script>
 (function(){
 'use strict';
-var MIN_PJ=3,SHARE_URL='https://zamorc.github.io/Estadisticas/';
+var MIN_PJ=3,SHARE_URL='https://zamorc.github.io/estadisticas/';
 var $=function(s){return document.querySelector(s)};
 function h(tag,props){
   var e=document.createElement(tag),k,v,kids=Array.prototype.slice.call(arguments,2);
@@ -750,6 +753,84 @@ function placeUrl(x){
   return x.pl?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.pl):'';
 }
 function sortedUp(){return (S.up||[]).slice().sort(function(x,y){return (x.d+(x.t||'')).localeCompare(y.d+(y.t||''))})}
+/* ---------- equipos parejos ---------- */
+function ratingMap(){
+  var C=compute(S),st=cardStats(C),vals=[],m={},def;
+  C.list.forEach(function(p){if(st[p.id])vals.push(st[p.id].ovr)});
+  def=vals.length?vals.reduce(function(a,b){return a+b},0)/vals.length:60;
+  C.list.forEach(function(p){
+    var x=st[p.id];
+    m[p.id]=x?{r:def+(x.ovr-def)*Math.min(p.pj,MIN_PJ)/MIN_PJ,known:true}:{r:def,known:false};
+  });
+  return m;
+}
+function balanceTeams(ids,R,lastKey){
+  var n=ids.length,W={POR:15,DEF:5,MED:5,DEL:5},posOf={},i,k;
+  S.players.forEach(function(p){posOf[p.id]=p.pos||''});
+  var rt=ids.map(function(id){return R[id]?R[id].r:60}),ps=ids.map(function(id){return posOf[id]||''});
+  var total=rt.reduce(function(a,b){return a+b},0);
+  var kA=(n%2&&Math.random()<.5)?Math.ceil(n/2):Math.floor(n/2),kB=n-kA;
+  function keyOf(set){
+    var withFirst=set.indexOf(ids[0])>=0?set:ids.filter(function(id){return set.indexOf(id)<0});
+    return withFirst.slice().sort().join('|');
+  }
+  var A,B;
+  if(n>22){
+    var order=ids.map(function(id,j){return {id:id,r:rt[j]+Math.random()*2}}).sort(function(x,y){return y.r-x.r});
+    A=[];B=[];
+    order.forEach(function(o,j){var t=(Math.floor(j/2)%2===0)?(j%2===0?A:B):(j%2===0?B:A);t.push(o.id)});
+  }else{
+    var groups={};
+    ps.forEach(function(g){if(g)groups[g]=(groups[g]||0)+1});
+    var gk=Object.keys(groups),cnt={};
+    gk.forEach(function(g){cnt[g]=0});
+    function walk(fn){
+      (function rec(j,left,sumA,mask){
+        if(left===0){fn(sumA,mask);return}
+        if(n-j<left)return;
+        var g=ps[j];if(g)cnt[g]++;
+        rec(j+1,left-1,sumA+rt[j],mask|(1<<j));
+        if(g)cnt[g]--;
+        rec(j+1,left,sumA,mask);
+      })(0,kA,0,0);
+    }
+    function cost(sumA){
+      var c=Math.abs(sumA/kA-(total-sumA)/kB)*(n/2);
+      for(k=0;k<gk.length;k++){var g=gk[k],m=groups[g],d=Math.abs(cnt[g]-(m-cnt[g]))-(m%2);if(d>0)c+=W[g]*d}
+      return c;
+    }
+    var best=Infinity;
+    walk(function(sumA){var c=cost(sumA);if(c<best)best=c});
+    var cands=[],seen=0;
+    walk(function(sumA,mask){
+      if(cost(sumA)>best+1.5)return;
+      seen++;
+      if(cands.length<400)cands.push(mask);
+      else{var r=Math.floor(Math.random()*seen);if(r<400)cands[r]=mask}
+    });
+    function setOf(mask){return ids.filter(function(id,j){return (mask>>j)&1})}
+    var pool=cands.filter(function(mk){return keyOf(setOf(mk))!==lastKey});
+    if(!pool.length)pool=cands;
+    var pick=pool[Math.floor(Math.random()*pool.length)];
+    A=setOf(pick);B=ids.filter(function(id){return A.indexOf(id)<0});
+  }
+  B=ids.filter(function(id){return A.indexOf(id)<0});
+  var key=keyOf(A);
+  if(Math.random()<.5){var t=A;A=B;B=t}
+  return {a:A,b:B,key:key};
+}
+function balanceNow(){
+  var ids=Object.keys(sform.sel);
+  if(ids.length<2)return;
+  var r=balanceTeams(ids,ratingMap(),sform.lastKey);
+  r.a.forEach(function(id){sform.sel[id]='a'});
+  r.b.forEach(function(id){sform.sel[id]='b'});
+  sform.lastKey=r.key;focusKey='bal';render();
+}
+function teamAvg(ids,R){
+  if(!ids.length)return 0;
+  return ids.reduce(function(a,id){return a+(R[id]?R[id].r:60)},0)/ids.length;
+}
 function openSched(u){
   var sel={},pk='0',po='';
   if(u){
@@ -764,8 +845,8 @@ function openSched(u){
 }
 function schedPanel(){
   var roster=S.players.slice().sort(function(x,y){return x.n.localeCompare(y.n)});
-  var cnt={a:0,b:0,c:0};
-  Object.keys(sform.sel).forEach(function(k){cnt[sform.sel[k]]++});
+  var cnt={a:0,b:0,c:0},R=ratingMap(),ga=[],gb=[];
+  Object.keys(sform.sel).forEach(function(k){cnt[sform.sel[k]]++;if(sform.sel[k]==='a')ga.push(k);if(sform.sel[k]==='b')gb.push(k)});
   return h('section',{class:'panel',id:'spanel','aria-label':'Programar partido'},
     h('h2',null,sform.id?'Editar programación':'Programar partido'),
     h('div',{class:'two'},
@@ -776,11 +857,14 @@ function schedPanel(){
         PLACES.map(function(x,i){return h('option',{value:String(i),selected:sform.pk===String(i)},x.n)}).concat([h('option',{value:'o',selected:sform.pk==='o'},'Otro lugar…')]))),
     sform.pk==='o'?h('label',{class:'field',for:'f-spo'},'Nombre del lugar',h('input',{id:'f-spo',type:'text',maxlength:'60',value:sform.po,placeholder:'Nombre o dirección',autocomplete:'off',oninput:function(e){sform.po=e.target.value}})):null,
     h('p',{class:'note'},'Marca ✓ para convocar, o A / B si ya quieres dejar el equipo. Convocados: '+(cnt.a+cnt.b+cnt.c)+((cnt.a||cnt.b)?' (A: '+cnt.a+', B: '+cnt.b+')':'')+'.'),
+    h('div',{class:'bal'},
+      h('button',{type:'button',class:'btn','data-k':'bal',disabled:(cnt.a+cnt.b+cnt.c)<2,onclick:balanceNow},(cnt.a&&cnt.b)?'Volver a sortear':'Armar equipos parejos'),
+      (cnt.a&&cnt.b)?h('p',{class:'note'},'Fuerza según el historial: Equipo A '+dec(teamAvg(ga,R))+' · Equipo B '+dec(teamAvg(gb,R))+'. Un jugador sin partidos cuenta como el promedio del grupo.'):h('p',{class:'note'},'Reparte a todos los convocados en dos equipos de fuerza parecida, según el historial. Después puedes cambiar a alguien a mano.')),
     roster.length?h('ul',{class:'roster'},roster.map(function(p){
       var cur=sform.sel[p.id];
       function tg(t,label,aria){return h('button',{type:'button',class:'tg '+t+(cur===t?' sel':''),'aria-pressed':cur===t?'true':'false','aria-label':p.n+': '+aria,'data-k':'sg-'+p.id+'-'+t,
         onclick:function(){if(cur===t)delete sform.sel[p.id];else sform.sel[p.id]=t;focusKey='sg-'+p.id+'-'+t;render();}},label)}
-      return h('li',{class:'pl'+(cur?' on':'')},h('span',{class:'pl-n'},p.n),h('span',{class:'tgs'},tg('c','✓','convocado sin equipo'),tg('a','A','equipo A'),tg('b','B','equipo B')));
+      return h('li',{class:'pl'+(cur?' on':'')},h('span',{class:'pl-n'},p.n,h('small',{class:'pl-rt'},R[p.id]&&R[p.id].known?String(Math.round(R[p.id].r)):'nuevo')),h('span',{class:'tgs'},tg('c','✓','convocado sin equipo'),tg('a','A','equipo A'),tg('b','B','equipo B')));
     })):h('p',{class:'note'},'Primero registra a los jugadores en "Jugadores".'),
     sform.err?h('p',{class:'err',role:'alert'},sform.err):null,
     h('div',{class:'acts'},
